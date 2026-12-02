@@ -6,6 +6,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - name: Install 7-Zip
         run: choco install 7zip -y --no-progress
       - name: Open the program and take a screenshot
