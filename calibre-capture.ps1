@@ -50,38 +50,29 @@ Start-Process $exe
 $t=0;$hw=[IntPtr]::Zero;while($t -lt 90){$hw=FindWin $W;if($hw -ne [IntPtr]::Zero){break};Start-Sleep 3;$t+=3}
 Log "setup handle=$hw t=$t"
 if($hw -eq [IntPtr]::Zero){DumpWins 'no-setup'}
-$names=@('p1','p2','p3','p4','p5','p6','p7','p8')
-$deadline=(Get-Date).AddMinutes(10);$n=0
-while((Get-Date) -lt $deadline){
-  $hw=FindWin $W
-  if($hw -eq [IntPtr]::Zero){Log "setup gone n=$n";break}
-  Front $hw
-  $r=RectOf $hw
-  if($n -lt 8){Mouse;Shot $names[$n];Log "shot $($names[$n]) rect=$($r.Left),$($r.Top),$($r.Right),$($r.Bottom)"}
-  $acc=SelectInH $hw '*accept*';if($acc){Log "accept selected n=$n";Start-Sleep 1}
-  if((WaitBtn $hw '*Finish*' 2)){
-    $ok=InvokeInH $hw '*Finish*';if(!$ok){ClickAt ([int]($r.Right-95)) ([int]($r.Bottom-25))}
-    Log "finish clicked n=$n ok=$ok";Start-Sleep 15;break
-  }
-  $hx=[int]($r.Left+120);$hy=[int]($r.Top+40)
-  $h0=HashCrop $hx $hy 400 300
-  $adv=$false
-  for($k=0;$k -lt 3;$k++){
-    $ok=InvokeInH $hw '*Next*';if(!$ok){$ok=InvokeInH $hw '*Install*'}
-    if(!$ok){ClickAt ([int]($r.Right-95)) ([int]($r.Bottom-25))}
-    Start-Sleep 4
-    if((FindWin $W) -eq [IntPtr]::Zero){$adv=$true;break}
-    $h1=HashCrop $hx $hy 400 300
-    if($h1 -ne $h0){$adv=$true;break}
-    Log "click no-effect n=$n k=$k"
-    if($k -eq 1){ClickAt ([int]($r.Left+30)) ([int]($r.Top+300));Log 'radio fallback click'}
-  }
-  if($adv){Log "advanced n=$n";$n++;continue}
-  Log "no-advance n=$n waiting-for-finish"
-  $wf=WaitBtn $hw '*Finish*' 300;Log "finishbtn $wf"
-  Front $hw;Mouse;Shot 'p9-finish'
-  $ok=InvokeInH $hw '*Finish*';if(!$ok){$r=RectOf $hw;ClickAt ([int]($r.Right-95)) ([int]($r.Bottom-25))}
-  Log 'finish clicked2';Start-Sleep 15;break
+$r=RectOf $hw
+Mouse;Shot 'p1-license';Log "shot p1 rect=$($r.Left),$($r.Top),$($r.Right),$($r.Bottom)"
+$acc=SelectInH $hw '*accept*';Log "accept uia=$acc"
+if(!$acc){ClickAt ([int]($r.Left+34)) ([int]($r.Top+277));Log 'accept click +34,+277'}
+Start-Sleep 2
+$adv=InvokeInH $hw '*Advanced*';Log "advanced uia=$adv"
+if(!$adv){ClickAt ([int]($r.Left+375)) ([int]($r.Top+360));Log 'advanced click +375,+360'}
+Start-Sleep 4
+$hw=FindWin $W
+if($hw -ne [IntPtr]::Zero){Front $hw;Mouse;Shot 'p2-options';Log 'shot p2-options'}
+$ins=InvokeInH $hw '*Install*';Log "install uia=$ins"
+if(!$ins){$r2=RectOf $hw;ClickAt ([int]($r2.Right-100)) ([int]($r2.Bottom-29));Log 'install click right-100,bottom-29'}
+Start-Sleep 15
+$hw=FindWin $W
+if($hw -ne [IntPtr]::Zero){Front $hw;Mouse;Shot 'p3-progress';Log 'shot p3-progress'}
+$wf=$false;$t=0
+while($t -lt 420){$hw=FindWin $W;if($hw -eq [IntPtr]::Zero){Log "setup gone t=$t";break};if((WaitBtn $hw '*Finish*' 2)){$wf=$true;break};Start-Sleep 5;$t+=5}
+Log "finishbtn $wf"
+$hw=FindWin $W
+if($hw -ne [IntPtr]::Zero){
+  Front $hw;Mouse;Shot 'p4-finish';Log 'shot p4-finish'
+  $ok=InvokeInH $hw '*Finish*';if(!$ok){$r3=RectOf $hw;ClickAt ([int]($r3.Right-95)) ([int]($r3.Bottom-25))}
+  Log "finish clicked ok=$ok";Start-Sleep 20
 }
 Log "setupGone=$((FindWin $W) -eq [IntPtr]::Zero)"
 $cal=Get-ChildItem "C:\Program Files\Calibre2","C:\Program Files\Calibre" -Filter calibre.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
