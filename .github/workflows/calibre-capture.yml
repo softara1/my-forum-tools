@@ -1,0 +1,24 @@
+name: calibre-capture
+on:
+  push:
+    paths: ['**calibre-capture*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: capture
+        shell: powershell
+        run: .\calibre-capture.ps1
+      - name: commit shots
+        shell: pwsh
+        run: |
+          git config user.name ci; git config user.email ci@local
+          git add -A calibre-shots/
+          git commit -m "calibre shots" -a --allow-empty
+          git pull --rebase --autostash
+          git push
