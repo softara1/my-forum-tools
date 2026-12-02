@@ -20,9 +20,12 @@ jobs:
         run: |
           git config user.name ci
           git config user.email ci@local
-          git add -A
+          rm -f *.msi *.exe sample-book.txt
+          git add -A -- calibre-shots/
           git commit -m "calibre shots" --allow-empty
+          pushed=0
           for i in 1 2 3 4 5; do
-            git pull --rebase --autostash && git push && break
+            git pull --rebase --autostash && git push && { pushed=1; break; }
             sleep 10
           done
+          if [ "$pushed" != "1" ]; then echo PUSH_FAILED; exit 1; fi
