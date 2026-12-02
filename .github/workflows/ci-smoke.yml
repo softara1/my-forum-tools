@@ -1,0 +1,12 @@
+name: ci-smoke
+on:
+  push:
+    paths: ['.github/workflows/ci-smoke.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  smoke:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "free-minutes smoke test on public repo"
