@@ -16,10 +16,13 @@ jobs:
         run: .\calibre-capture.ps1
       - name: commit shots
         if: always()
-        shell: pwsh
+        shell: bash
         run: |
-          git config user.name ci; git config user.email ci@local
-          git add -A calibre-shots/
-          git commit -m "calibre shots" -a --allow-empty
-          git pull --rebase --autostash
-          git push
+          git config user.name ci
+          git config user.email ci@local
+          git add -A
+          git commit -m "calibre shots" --allow-empty
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash && git push && break
+            sleep 10
+          done
