@@ -1,0 +1,52 @@
+name: softara-quicktest
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test items
+        shell: pwsh
+        working-directory: essdisc
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          function Shot($name){ $b=[System.Windows.Forms.SystemInformation]::VirtualScreen; $bmp=New-Object System.Drawing.Bitmap $b.Width,$b.Height; $g=[System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.X,$b.Y,0,0,$bmp.Size); $bmp.Save($name) }
+          $progs = Get-Content programs.json -Raw -Encoding UTF8 | ConvertFrom-Json
+          $skipB = 'firefox','7-zip','vlc-media-player','libreoffice','notepad','temurin-jre','obs','gimp','telegram','sumatrapdf','keepassxc','windirstat','everything','sharex'
+          New-Item -ItemType Directory -Force -Path $env:TEMP\qt | Out-Null
+          $here=(Get-Location).Path
+          foreach($p in $progs){
+            if($p.mode -eq 'p'){continue}
+            if($p.mode -eq 'b' -and $skipB -contains $p.id){continue}
+            $done="$env:TEMP\qt\$($p.id).done"; if(Test-Path $done){Remove-Item $done}
+            $sw=[Diagnostics.Stopwatch]::StartNew()
+            $b64=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string]$p.silent))
+            if($p.mode -eq 'b'){
+              $f="$env:TEMP\qt\$($p.file)"; Invoke-WebRequest -Uri $p.url -OutFile $f -UserAgent 'Mozilla/5.0'
+              if($p.kind -eq 'portable' -or $p.kill){
+                $argl="-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$here\online.ps1`" -LocalFile `"$f`" -Name `"$($p.id)`" -Kind `"$($p.kind)`" -ArgB64 `"$b64`" -Kill `"$($p.kill)`" -Done `"$done`""
+                $pr=Start-Process powershell.exe -ArgumentList $argl -PassThru
+              } else {
+                if($p.kind -eq 'msi'){ $c="msiexec /i `"$f`" $($p.silent)" } else { $c="`"$f`" $($p.silent)" }
+                "@echo off`r`nstart /wait `"`" $c`r`nif errorlevel 1 (echo fail> `"$done`") else (echo ok> `"$done`")" | Out-File -Encoding ascii "$env:TEMP\qt\run.bat"
+                $pr=Start-Process cmd.exe -ArgumentList "/c `"$env:TEMP\qt\run.bat`"" -PassThru -WindowStyle Hidden
+              }
+            } else {
+              $argl="-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$here\online.ps1`" -Url `"$($p.url)`" -Name `"$($p.id)`" -Kind `"$($p.kind)`" -ArgB64 `"$b64`" -Kill `"$($p.kill)`" -Done `"$done`""
+              $pr=Start-Process powershell.exe -ArgumentList $argl -PassThru
+            }
+            $ok=$pr.WaitForExit(300000)
+            $res= if(Test-Path $done){(Get-Content $done -Raw).Trim()}else{'NO DONE'}
+            if(-not $ok){ Shot "hang-$($p.id).png"; $res='HANG '+$res; Stop-Process -Id $pr.Id -Force -ErrorAction SilentlyContinue }
+            "$($p.id) | $res | $([int]$sw.Elapsed.TotalSeconds)s" | Tee-Object -Append results.txt
+            Get-Process | Where-Object { $_.ProcessName -match 'Greenshot|HandBrake|Thunderbird|python|ShareX|Chrome|Zoom|Spotify|Discord|Steam|brave|opera|Teams|Code|Dropbox|GoogleDrive|AnyDesk|TeamViewer' -and $_.ProcessName -ne 'pwsh' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quick
+          path: |
+            essdisc/results.txt
+            essdisc/hang-*.png
