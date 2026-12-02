@@ -96,7 +96,7 @@
   "version": "3.0.8",
   "url": "https://download.gimp.org/gimp/v3.0/windows/gimp-3.0.8-setup-2.exe",
   "file": "gimp-3.0.8-setup-2.exe",
-  "silent": "/VERYSILENT /NORESTART",
+  "silent": "/VERYSILENT /NORESTART /ALLUSERS /SUPPRESSMSGBOXES",
   "mode": "b",
   "kind": "exe"
  },
