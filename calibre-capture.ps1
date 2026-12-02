@@ -40,9 +40,9 @@ $exe="$PWD\calibre-64bit-9.19.0.msi"
 if(!(Test-Path $exe)){
   try{Invoke-WebRequest 'https://download.calibre-ebook.com/9.19.0/calibre-64bit-9.19.0.msi' -OutFile $exe -UseBasicParsing -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36' -MaximumRedirection 5 -TimeoutSec 600;Log 'iwr done'}catch{Log "iwr fail $($_.Exception.Message)"}
 }
-if(!(Test-Path $exe)){Log 'FATAL no installer';exit 1}
+if(!(Test-Path $exe)){Log 'FATAL no installer';if(Test-Path "$out\log.txt"){Get-Content "$out\log.txt"|ForEach-Object{Write-Output $_}};exit 1}
 $sig=Get-AuthenticodeSignature $exe;Log "sig=$($sig.Status) signer=$($sig.SignerCertificate.Subject)"
-if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notlike '*Kovid*'){Log 'FATAL bad signature';exit 1}
+if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notlike '*Kovid*'){Log 'FATAL bad signature';if(Test-Path "$out\log.txt"){Get-Content "$out\log.txt"|ForEach-Object{Write-Output $_}};exit 1}
 Log "hash=$((Get-FileHash $exe -Algorithm SHA256).Hash.ToLower())"
 $sh.MinimizeAll();Start-Sleep 2
 $W='calibre.*Setup|Setup.*calibre'
@@ -87,7 +87,7 @@ Log "setupGone=$((FindWin $W) -eq [IntPtr]::Zero)"
 $cal=Get-ChildItem "C:\Program Files\Calibre2","C:\Program Files\Calibre" -Filter calibre.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 $cdb=Get-ChildItem "C:\Program Files\Calibre2","C:\Program Files\Calibre" -Filter calibredb.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 Log "cal=$($cal.FullName) cdb=$($cdb.FullName)"
-if(!$cal){Log 'FATAL calibre not installed';exit 1}
+if(!$cal){Log 'FATAL calibre not installed';if(Test-Path "$out\log.txt"){Get-Content "$out\log.txt"|ForEach-Object{Write-Output $_}};exit 1}
 $lib="$env:USERPROFILE\Calibre Library"
 $book="$PWD\sample-book.txt"
 "Sample Book`nby Test Author`n`nChapter 1`nThis is a sample book used only for software tutorial screenshots."|Set-Content $book
@@ -131,3 +131,4 @@ if($mh -ne [IntPtr]::Zero){
 }
 Get-ChildItem $out -Filter *.png | ForEach-Object {[Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))|Set-Content ($_.FullName+'.b64.txt') -NoNewline}
 Log 'finished'
+Get-Content "$out\log.txt" | ForEach-Object {Write-Output $_}
