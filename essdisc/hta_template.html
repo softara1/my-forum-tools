@@ -48,7 +48,7 @@ function cls(i,c){document.getElementById('c'+i).className='card '+c;}
 function txt(i,t){document.getElementById('b'+i).innerHTML=t;}
 var PS='powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "';
 function psline(i){var p=P[i],b=base(),a=btoa(p.a||'');
-  var common=' -Name "'+p.id+'" -Kind "'+p.k+'" -ArgB64 "'+a+'" -Done "'+dn(i)+'"';
+  var common=' -Name "'+p.id+'" -Kind "'+p.k+'" -ArgB64 "'+a+'" -Kill "'+(p.kill||'')+'" -Done "'+dn(i)+'"';
   if(p.m=='b')return PS+b+'\\online.ps1" -LocalFile "'+b+'\\Programs\\'+p.f+'"'+common;
   return PS+b+'\\online.ps1" -Url "'+p.u+'"'+common;}
 function run(list){
@@ -57,7 +57,7 @@ function run(list){
     try{if(fso.FileExists(dn(i)))fso.DeleteFile(dn(i));}catch(e){}
     state[i]=1;cls(i,'work');txt(i,p.m=='b'?'جارٍ التثبيت…':'جارٍ التحميل والتثبيت…');
     if(p.pu){direct.push(i);continue;}
-    if(p.m=='b'&&p.k!='portable'){var f=b+'\\Programs\\'+p.f;
+    if(p.m=='b'&&p.k!='portable'&&!p.kill){var f=b+'\\Programs\\'+p.f;
       var c=p.k=='msi'?'msiexec /i "'+f+'" '+p.a:'"'+f+'" '+p.a;
       lines.push('start /wait "" '+c);lines.push('if errorlevel 1 (echo fail> "'+dn(i)+'") else (echo ok> "'+dn(i)+'")');}
     else lines.push(psline(i));}

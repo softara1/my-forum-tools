@@ -24,7 +24,7 @@ for p in progs:
         p['size']=0
     good.append(p)
 json.dump(good,open(D+'/Programs/programs-info.json','w',encoding='utf8'),ensure_ascii=False,indent=1)
-data=json.dumps([{'n':p['name'],'d':p['desc'],'v':p['version'],'l':p['license'],'s':p['site'],'f':p.get('file',''),'a':base64.b64encode(p['silent'].encode('utf16-le')).decode() if False else p['silent'],'z':round(p['size']/1048576),'m':p['mode'],'k':p.get('kind','exe'),'u':p['url'] if p['mode']!='b' else '','pu':p.get('pu',0),'id':p['id']} for p in good],ensure_ascii=False)
+data=json.dumps([{'n':p['name'],'d':p['desc'],'v':p['version'],'l':p['license'],'s':p['site'],'f':p.get('file',''),'a':base64.b64encode(p['silent'].encode('utf16-le')).decode() if False else p['silent'],'z':round(p['size']/1048576),'m':p['mode'],'k':p.get('kind','exe'),'u':p['url'] if p['mode']!='b' else '','pu':p.get('pu',0),'kill':p.get('kill',''),'id':p['id']} for p in good],ensure_ascii=False)
 html=open('hta_template.html',encoding='utf8').read().replace('__DATA__',data)
 open(D+'/Start.hta','w',encoding='utf8').write(html)
 open(D+'/README.txt','w',encoding='utf8').write("أسطوانة البرامج الأساسية - النسخة الأولى | فريق سوفتارا\nبرامج مجانية ومفتوحة الرخصة من مواقعها الرسمية. لا كراك ولا ملفات تفعيل.\nبصمات SHA-256 في Programs\\programs-info.json\n",)

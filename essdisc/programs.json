@@ -172,7 +172,8 @@
   "url": "https://github.com/ShareX/ShareX/releases/download/v22.5.0/ShareX-22.5.0-setup-x64.exe",
   "file": "ShareX-22.5.0-setup-x64.exe",
   "silent": "/VERYSILENT /NORESTART",
-  "mode": "b"
+  "mode": "b",
+  "kill": "ShareX"
  },
  {
   "id": "greenshot",

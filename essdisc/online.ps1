@@ -1,4 +1,4 @@
-param([string]$Url,[string]$LocalFile,[string]$Name,[string]$Kind,[string]$ArgB64,[string]$Done)
+param([string]$Url,[string]$LocalFile,[string]$Name,[string]$Kind,[string]$ArgB64,[string]$Kill,[string]$Done)
 $ErrorActionPreference="Stop"; $File=$LocalFile
 $env:PSModulePath=[Environment]::GetEnvironmentVariable('PSModulePath','Machine')
 $al=''
@@ -21,7 +21,7 @@ try{
     if($Kind -ne 'zip'){ $sig=Get-AuthenticodeSignature $File; if($sig.Status -ne 'Valid'){ throw ('sig '+$sig.Status) } }
   }
   switch($Kind){
-    'exe'  { $p=Start-Process -FilePath $File -ArgumentList $al -Wait -PassThru; if(@(0,3010,1641) -notcontains $p.ExitCode){ throw ('exit '+$p.ExitCode) } }
+    'exe'  { $p=Start-Process -FilePath $File -ArgumentList $al -PassThru; $w=0; while(-not $p.HasExited -and $w -lt 900){ if($Kill){ Get-Process $Kill -ErrorAction SilentlyContinue | Stop-Process -Force }; Start-Sleep 2; $w+=2 }; if(-not $p.HasExited){ throw 'timeout' }; if(@(0,3010,1641) -notcontains $p.ExitCode){ throw ('exit '+$p.ExitCode) } }
     'msi'  { $p=Start-Process msiexec.exe -ArgumentList ('/i "'+$File+'" '+$al) -Wait -PassThru; if(@(0,3010,1641) -notcontains $p.ExitCode){ throw ('exit '+$p.ExitCode) } }
     'msix' { Add-AppxPackage -Path $File }
     'zip'  { $t=Join-Path $env:ProgramFiles $Name; Add-Type -AssemblyName System.IO.Compression.FileSystem; if(Test-Path $t){Remove-Item $t -Recurse -Force}; [IO.Compression.ZipFile]::ExtractToDirectory($File,$t)
