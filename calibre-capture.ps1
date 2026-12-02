@@ -75,6 +75,7 @@ if($hw -ne [IntPtr]::Zero){
   Log "finish clicked ok=$ok";Start-Sleep 20
 }
 Log "setupGone=$((FindWin $W) -eq [IntPtr]::Zero)"
+Remove-Item $exe -Force -ErrorAction SilentlyContinue;Log 'msi deleted'
 $cal=Get-ChildItem "C:\Program Files\Calibre2","C:\Program Files\Calibre" -Filter calibre.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 $cdb=Get-ChildItem "C:\Program Files\Calibre2","C:\Program Files\Calibre" -Filter calibredb.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 Log "cal=$($cal.FullName) cdb=$($cdb.FullName)"
@@ -83,7 +84,7 @@ $lib="$env:USERPROFILE\Calibre Library"
 $book="$PWD\sample-book.txt"
 "Sample Book`nby Test Author`n`nChapter 1`nThis is a sample book used only for software tutorial screenshots."|Set-Content $book
 Start-Process $cal.FullName
-$WZ='welcome wizard'
+$WZ='wizard|congratulations'
 $t=0;$wz=[IntPtr]::Zero;while($t -lt 150){$wz=FindWin $WZ;if($wz -ne [IntPtr]::Zero){break};$m=FindWin '^calibre';if($m -ne [IntPtr]::Zero -and $t -gt 30){break};Start-Sleep 3;$t+=3}
 Log "wizard handle=$wz t=$t"
 for($i=0;$i -lt 6;$i++){
@@ -99,27 +100,36 @@ $t=0;$mh=[IntPtr]::Zero;while($t -lt 150){$m=FindWin '^calibre';if($m -ne [IntPt
 Log "main handle=$mh t=$t"
 Get-Process calibre* -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue;Start-Sleep 5
 if($cdb){& $cdb.FullName add --with-library "$lib" "$book" 2>&1 | Out-String | ForEach-Object {Log "cdb: $($_.Trim().Substring(0,[Math]::Min(200,$_.Trim().Length)))"}}
+if($cdb){& $cdb.FullName list --with-library "$lib" 2>&1 | Out-String | ForEach-Object {Log "cdblist: $($_.Trim().Substring(0,[Math]::Min(300,$_.Trim().Length)))"}}
 Start-Process $cal.FullName
 $t=0;$mh=[IntPtr]::Zero;while($t -lt 150){$m=FindWin '^calibre';if($m -ne [IntPtr]::Zero){$mh=$m;break};Start-Sleep 3;$t+=3}
 Log "main2 handle=$mh t=$t"
 DumpWins 'after-relaunch'
-if($mh -ne [IntPtr]::Zero){
+  if($mh -ne [IntPtr]::Zero){
   Start-Sleep 8;Front $mh
   Keys '{ESC}'
   Mouse;Shot 'a0-library';Log 'a0'
-  $r=RectOf $mh
-  ClickAt ([int]($r.Left+($r.Right-$r.Left)*0.5)) ([int]($r.Top+($r.Bottom-$r.Top)*0.45));Log 'book row click'
-  Start-Sleep 2;Keys 'e'
-  $t=0;$em=[IntPtr]::Zero;while($t -lt 60){$em=FindWin 'edit metadata';if($em -ne [IntPtr]::Zero){break};Start-Sleep 3;$t+=3};Log "editmeta handle=$em"
+  function OpenWin($key,$pat,$name){
+    foreach($try in 1..2){
+      Front $mh;Start-Sleep 1
+      $r=RectOf $mh
+      ClickAt ([int]($r.Left+($r.Right-$r.Left)*0.4)) ([int]($r.Top+($r.Bottom-$r.Top)*0.45));Log "list click try=$try for $name"
+      Start-Sleep 1;Keys '^a';Start-Sleep 1;Keys $key
+      $t=0;$wh=[IntPtr]::Zero
+      while($t -lt 45){$wh=FindWin $pat;if($wh -ne [IntPtr]::Zero -and $wh -ne $mh){break};$wh=[IntPtr]::Zero;Start-Sleep 3;$t+=3}
+      if($wh -ne [IntPtr]::Zero){Log "$name handle=$wh try=$try";return $wh}
+      Log "$name not found try=$try";DumpWins "miss-$name-$try"
+    }
+    return [IntPtr]::Zero
+  }
+  $em=OpenWin 'e' 'metadata' 'editmeta'
   if($em -ne [IntPtr]::Zero){Front $em;Start-Sleep 3;Mouse;Shot 'a1-metadata';Log 'a1'}
-  if($em -ne [IntPtr]::Zero){$null=InvokeInH $em 'Cancel'};Start-Sleep 3
-  Front $mh;Keys '{ESC}';Start-Sleep 2
-  $r=RectOf $mh
-  ClickAt ([int]($r.Left+($r.Right-$r.Left)*0.5)) ([int]($r.Top+($r.Bottom-$r.Top)*0.45))
-  Start-Sleep 2;Keys 'c'
-  $t=0;$cv=[IntPtr]::Zero;while($t -lt 60){$cv=FindWin 'convert';if($cv -ne [IntPtr]::Zero){break};Start-Sleep 3;$t+=3};Log "convert handle=$cv"
+  if($em -ne [IntPtr]::Zero){$null=InvokeInH $em 'Cancel';Start-Sleep 2;if((FindWin 'metadata') -ne [IntPtr]::Zero){Front $em;Keys '{ESC}'}};Start-Sleep 3
+  $cv=OpenWin 'c' 'convert' 'convert'
   if($cv -ne [IntPtr]::Zero){Front $cv;Start-Sleep 3;Mouse;Shot 'a2-convert';Log 'a2'}
+  if($cv -ne [IntPtr]::Zero){Front $cv;Keys '{ESC}';Start-Sleep 2}
 }
-Get-ChildItem $out -Filter *.png | ForEach-Object {[Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))|Set-Content ($_.FullName+'.b64.txt') -NoNewline}
+Remove-Item $book -Force -ErrorAction SilentlyContinue
 Log 'finished'
 Get-Content "$out\log.txt" | ForEach-Object {Write-Output $_}
+
