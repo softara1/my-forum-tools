@@ -1,38 +1,43 @@
-2026-12-02T21:19:47 iwr done
-2026-12-02T21:19:47 sha256=a8d27535cdc53e89c21090eabca6026d32c4d385863f8dfc6fc8814bda7881c4
-2026-12-02T21:19:56 win: BleachBit-6.0.6-setup :: Installer Language
-2026-12-02T21:19:56 win: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-2026-12-02T21:20:00 lang uia ok=False
-2026-12-02T21:20:02 lang enter sent
-2026-12-02T21:20:05 setup handle=131610 t=0
-2026-12-02T21:20:08 shot p1 rect=260,165,763,555
-2026-12-02T21:20:14 advanced n=0
-2026-12-02T21:20:17 shot p2 rect=260,165,763,555
-2026-12-02T21:20:24 click no-effect n=1 k=0
-2026-12-02T21:20:31 click no-effect n=1 k=1
-2026-12-02T21:20:34 license radio click at +29,+300
-2026-12-02T21:20:43 advanced n=1
-2026-12-02T21:20:46 shot p3 rect=260,165,763,555
-2026-12-02T21:20:52 advanced n=2
-2026-12-02T21:20:55 shot p4 rect=260,165,763,555
-2026-12-02T21:21:02 advanced n=3
-2026-12-02T21:21:05 shot p5 rect=260,165,763,555
-2026-12-02T21:21:12 advanced n=4
-2026-12-02T21:21:15 shot p6 rect=260,165,763,555
-2026-12-02T21:21:15 installed file present n=5 - finish clicking
-2026-12-02T21:21:25 finish wait k=0
-2026-12-02T21:21:36 finish closed k=1
-2026-12-02T21:21:36 pages=5 setupGone=True
-2026-12-02T21:21:36 bbwin True t=0
-2026-12-02T21:21:36 win3: bleachbit :: BleachBit
-2026-12-02T21:21:36 win3: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-2026-12-02T21:21:45 a0
-2026-12-02T21:21:45 toggle temp False
-2026-12-02T21:21:48 toggle fallback click
-2026-12-02T21:21:52 a1
-2026-12-02T21:21:52 clean btn False
-2026-12-02T21:21:54 clean fallback click
-2026-12-02T21:22:02 a2
-2026-12-02T21:22:02 delete btn False
-2026-12-02T21:22:29 a3
-2026-12-02T21:22:33 finished
+2026-12-02T21:59:16 sha256=a8d27535cdc53e89c21090eabca6026d32c4d385863f8dfc6fc8814bda7881c4
+2026-12-02T21:59:28 win: BleachBit-6.0.6-setup :: Installer Language
+2026-12-02T21:59:28 win: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2026-12-02T21:59:32 lang uia ok=False
+2026-12-02T21:59:33 lang enter sent
+2026-12-02T21:59:36 setup handle=393252 t=0
+2026-12-02T21:59:39 shot p1 rect=260,165,763,555
+2026-12-02T21:59:45 advanced n=0
+2026-12-02T21:59:48 shot p2 rect=260,165,763,555
+2026-12-02T21:59:55 click no-effect n=1 k=0
+2026-12-02T22:00:02 click no-effect n=1 k=1
+2026-12-02T22:00:05 license radio click at +29,+300
+2026-12-02T22:00:14 advanced n=1
+2026-12-02T22:00:17 shot p3 rect=260,165,763,555
+2026-12-02T22:00:24 advanced n=2
+2026-12-02T22:00:27 shot p4 rect=260,165,763,555
+2026-12-02T22:00:33 advanced n=3
+2026-12-02T22:00:36 shot p5 rect=260,165,763,555
+2026-12-02T22:00:43 advanced n=4
+2026-12-02T22:00:46 shot p6 rect=260,165,763,555
+2026-12-02T22:00:46 installed file present n=5 - finish clicking
+2026-12-02T22:00:57 finish wait k=0
+2026-12-02T22:01:07 finish closed k=1
+2026-12-02T22:01:07 pages=5 setupGone=True
+2026-12-02T22:01:07 bbwin True t=0
+2026-12-02T22:01:07 win3: bleachbit :: BleachBit
+2026-12-02T22:01:07 win3: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2026-12-02T22:01:07 fontcheck handle=131640 t=0
+2026-12-02T22:01:10 a0-fontcheck
+2026-12-02T22:01:10 fc uia ok=False
+2026-12-02T22:01:13 fc fallback click
+2026-12-02T22:01:20 fc enter fallback
+2026-12-02T22:01:20 fc gone=True
+2026-12-02T22:01:25 a1-main
+2026-12-02T22:01:25 toggle temp False
+2026-12-02T22:01:28 toggle fallback click +232,+223
+2026-12-02T22:01:32 a2-checked
+2026-12-02T22:01:32 clean btn False
+2026-12-02T22:01:34 clean fallback click +108,+27
+2026-12-02T22:01:44 a3-confirm
+2026-12-02T22:02:14 confirm handle=0 t=30
+2026-12-02T22:02:16 a4-done
+2026-12-02T22:02:16 finished
