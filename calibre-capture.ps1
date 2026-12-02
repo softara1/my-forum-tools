@@ -84,6 +84,28 @@ function FindCalMain(){
   if($p){return $p.MainWindowHandle}
   return [IntPtr]::Zero
 }
+
+function Wait-CalReady($tag){
+  $t=0;$wizPages=0
+  while($t -lt 420){
+    $wz=FindWin 'wizard'
+    if($wz -ne [IntPtr]::Zero -and $wizPages -lt 6){
+      Front $wz;$r=RectOf $wz
+      Mouse;Shot "w$($wizPages+1)-wizard";Log "$tag wizard shot p=$wizPages rect=$($r.Left),$($r.Top),$($r.Right),$($r.Bottom)"
+      $wizPages++
+      if((WaitBtn $wz '*Finish*' 2)){$ok=InvokeInH $wz '*Finish*';if(!$ok){ClickAt ([int]($r.Right-90)) ([int]($r.Bottom-20))};Log "$tag wizard finish ok=$ok";Start-Sleep 25;continue}
+      $ok=InvokeInH $wz '*Next*';if(!$ok){ClickAt ([int]($r.Right-90)) ([int]($r.Bottom-20))}
+      Log "$tag wizard next ok=$ok";Start-Sleep 6;continue
+    }
+    $er=FindWin 'ERROR: Contacting calibre'
+    if($er -ne [IntPtr]::Zero){Front $er;[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Log "$tag error dismissed";Start-Sleep 3;continue}
+    $mh=FindCalMain
+    if($mh -ne [IntPtr]::Zero){Log "$tag main handle=$mh t=$t";return $mh}
+    Start-Sleep 4;$t+=4
+  }
+  Log "$tag TIMEOUT no main"
+  return [IntPtr]::Zero
+}
 $cal=Get-ChildItem "C:\Program Files\Calibre2","C:\Program Files\Calibre" -Filter calibre.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 $cdb=Get-ChildItem "C:\Program Files\Calibre2","C:\Program Files\Calibre" -Filter calibredb.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 Log "cal=$($cal.FullName) cdb=$($cdb.FullName)"
@@ -92,30 +114,12 @@ $lib="$env:USERPROFILE\Calibre Library"
 $book="$PWD\sample-book.txt"
 "Sample Book`nby Test Author`n`nChapter 1`nThis is a sample book used only for software tutorial screenshots."|Set-Content $book
 Start-Process $cal.FullName
-$WZ='wizard'
-$t=0;$wz=[IntPtr]::Zero
-while($t -lt 120){$wz=FindWin $WZ;if($wz -ne [IntPtr]::Zero){break};Start-Sleep 3;$t+=3}
-Log "wizard handle=$wz t=$t"
-for($i=0;$i -lt 6;$i++){
-  $wz=FindWin $WZ
-  if($wz -eq [IntPtr]::Zero){Log "wizard gone i=$i";break}
-  Front $wz;$r=RectOf $wz
-  Mouse;Shot "w$($i+1)-wizard";Log "wizard shot i=$i rect=$($r.Left),$($r.Top),$($r.Right),$($r.Bottom)"
-  if((WaitBtn $wz '*Finish*' 2)){$ok=InvokeInH $wz '*Finish*';if(!$ok){ClickAt ([int]($r.Right-90)) ([int]($r.Bottom-20))};Log "wizard finish i=$i ok=$ok";Start-Sleep 25;break}
-  $ok=InvokeInH $wz '*Next*';if(!$ok){ClickAt ([int]($r.Right-90)) ([int]($r.Bottom-20))}
-  Log "wizard next i=$i ok=$ok";Start-Sleep 6
-}
-# error dialog from a previous crash, if any: dismiss
-$er=FindWin 'ERROR: Contacting calibre';if($er -ne [IntPtr]::Zero){Front $er;[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Log 'calibre error dismissed';Start-Sleep 3}
-$t=0;$mh=[IntPtr]::Zero
-while($t -lt 150){$mh=FindCalMain;if($mh -ne [IntPtr]::Zero){break};Start-Sleep 3;$t+=3}
-Log "main handle=$mh t=$t"
+$mh=Wait-CalReady 'launch1'
 Get-Process calibre* -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue;Start-Sleep 5
 if($cdb){& $cdb.FullName add --with-library "$lib" "$book" 2>&1 | Out-String | ForEach-Object {Log "cdb: $($_.Trim().Substring(0,[Math]::Min(200,$_.Trim().Length)))"}}
 if($cdb){& $cdb.FullName list --with-library "$lib" 2>&1 | Out-String | ForEach-Object {Log "cdblist: $($_.Trim().Substring(0,[Math]::Min(300,$_.Trim().Length)))"}}
 Start-Process $cal.FullName
-$t=0;$mh=[IntPtr]::Zero;while($t -lt 150){$mh=FindCalMain;if($mh -ne [IntPtr]::Zero){break};$er=FindWin 'ERROR: Contacting calibre';if($er -ne [IntPtr]::Zero){Front $er;[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Log 'error2 dismissed'};Start-Sleep 3;$t+=3}
-Log "main2 handle=$mh t=$t"
+$mh=Wait-CalReady 'launch2'
 DumpWins 'after-relaunch'
   if($mh -ne [IntPtr]::Zero){
   Start-Sleep 8;Front $mh
