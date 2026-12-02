@@ -125,91 +125,61 @@ if($A){
     Mouse;Shot 'a1-main';Log 'a1-main'
     $r=RectOf $bh2
     Log "main rect=$($r.Left),$($r.Top),$($r.Right),$($r.Bottom)"
-    # Temporary files row calibration from v9 shot: checkbox at rel (230,220), row label rel x 90, selected-row blue = 21,83,158
-    $h0=HashCrop ([int]($r.Left+222)) ([int]($r.Top+212)) 24 24
-    Log "cb region hash0=$h0"
+    # v11: clicks are EXACT; GetWindowRect.Top sits ~22-26px ABOVE the visible window.
+    # Temporary files row: visual y = rect.Top+242, checkbox visual x = rect.Left+256 (from v9/v10 shots).
+    $cbx=[int]($r.Left+246);$cby=[int]($r.Top+232)
     $tgl=$false
     try{$root=[Windows.Automation.AutomationElement]::FromHandle($bh2);$all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $all){if($e.Current.ControlType -eq [Windows.Automation.ControlType]::CheckBox -and $e.Current.Name -like 'Temporary*'){$e.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle();$tgl=$true;break}}}catch{Log "tgl uia err"}
     Log "toggle temp uia=$tgl"
     if(!$tgl){
-      $errVM=-1
-      foreach($corr in @(25,0,50,75)){
-        Front $bh2
-        ClickAt ([int]($r.Left+90)) ([int]($r.Top+220+$corr))
-        Start-Sleep 1
-        # find which row got selected: scan rel y 174..266 step 23 for the blue highlight
-        $selRel=-1
-        foreach($ry in @(68,91,114,137,160,183,206,229,252)){
-          $px=PixelAt ([int]($r.Left+150)) ([int]($r.Top+$ry))
-          $parts=$px -split ','
-          if($parts.Count -eq 3 -and [int]$parts[2] -gt 110 -and [int]$parts[0] -lt 90){$selRel=$ry;Log "selected row at rel y=$ry px=$px corr=$corr";break}
-        }
-        if($selRel -eq 220){
-          $errVM=$corr;Log "calibrated errVM=$errVM"
-          ClickAt ([int]($r.Left+230)) ([int]($r.Top+220+$errVM));Log "checkbox click +230,+(220+$errVM)"
-          Start-Sleep 1
-          $h1=HashCrop ([int]($r.Left+222)) ([int]($r.Top+212)) 24 24
-          Log "cb hash1=$h1"
-          if($h1 -ne $h0){$tgl=$true;Log 'CHECKBOX TOGGLED via click';break}
-          # fallback: row selected, use SPACE
-          [System.Windows.Forms.SendKeys]::SendWait(' ');Start-Sleep 1
-          $h2=HashCrop ([int]($r.Left+222)) ([int]($r.Top+212)) 24 24
-          Log "cb hash2=$h2"
-          if($h2 -ne $h0){$tgl=$true;Log 'CHECKBOX TOGGLED via SPACE';break}
-        } elseif($selRel -ge 0) {
-          $errVM=$corr-($selRel-220);Log "derived errVM=$errVM from selRel=$selRel corr=$corr"
-          ClickAt ([int]($r.Left+230)) ([int]($r.Top+220+$errVM));Log "checkbox click +230,+(220+$errVM)"
-          Start-Sleep 1
-          $h1=HashCrop ([int]($r.Left+222)) ([int]($r.Top+212)) 24 24
-          Log "cb hash1=$h1"
-          if($h1 -ne $h0){$tgl=$true;Log 'CHECKBOX TOGGLED via derived click';break}
-          # re-select target row then SPACE
-          ClickAt ([int]($r.Left+90)) ([int]($r.Top+220+$errVM));Start-Sleep 1
-          [System.Windows.Forms.SendKeys]::SendWait(' ');Start-Sleep 1
-          $h2=HashCrop ([int]($r.Left+222)) ([int]($r.Top+212)) 24 24
-          if($h2 -ne $h0){$tgl=$true;Log 'CHECKBOX TOGGLED via derived+SPACE';break}
-        } else {Log "no selected row detected corr=$corr"}
+      # focus the tree with one forgiving click in its middle
+      ClickAt ([int]($r.Left+200)) ([int]($r.Top+300));Log 'tree focus click'
+      [System.Windows.Forms.SendKeys]::SendWait('{HOME}');Start-Sleep 1
+      # adaptive DOWN navigation: stop when the blue selected band reaches the Temporary files row
+      $targetY=[int]($r.Top+242);$onRow=$false
+      for($i=0;$i -lt 14;$i++){
+        $px=PixelAt ([int]($r.Left+150)) $targetY
+        $parts=$px -split ','
+        if($parts.Count -eq 3 -and [int]$parts[2] -gt 110 -and [int]$parts[0] -lt 90){$onRow=$true;Log "on Temporary files row after $i downs px=$px";break}
+        [System.Windows.Forms.SendKeys]::SendWait('{DOWN}');Start-Sleep -Milliseconds 600
       }
-      if(-not $tgl){Log 'FAIL checkbox not toggled';Mouse;Shot 'a2-fail'}
+      Log "onRow=$onRow"
+      $h0=HashCrop $cbx $cby 20 20;Log "cb hash0=$h0"
+      [System.Windows.Forms.SendKeys]::SendWait(' ');Start-Sleep 2
+      $h1=HashCrop $cbx $cby 20 20;Log "cb hash1=$h1"
+      if($h1 -ne $h0){$tgl=$true;Log 'CHECKBOX TOGGLED via kb'}
+      if(!$tgl){
+        # exact click on the checkbox square
+        ClickAt ([int]($r.Left+256)) ([int]($r.Top+242));Log 'checkbox exact click'
+        Start-Sleep 1
+        $h2=HashCrop $cbx $cby 20 20;Log "cb hash2=$h2"
+        if($h2 -ne $h0){$tgl=$true;Log 'CHECKBOX TOGGLED via exact click'}
+      }
+      if(!$tgl){Log 'FAIL checkbox not toggled';Mouse;Shot 'a2-fail'}
     }
     Start-Sleep 2;Mouse;Shot 'a2-checked';Log "a2-checked tgl=$tgl"
     if($tgl){
-      if($errVM -lt 0){$errVM=25}
-      $cl=$false
-      try{$root=[Windows.Automation.AutomationElement]::FromHandle($bh2);$all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $all){if($e.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and $e.Current.Name -eq 'Clean'){$e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();$cl=$true;break}}}catch{Log "clean uia err"}
-      Log "clean btn uia=$cl"
-      # Clean toolbar button at rel (126,23); clicks need +errVM
       $cd=[IntPtr]::Zero
-      foreach($cyCorr in @($errVM,($errVM+25),($errVM-25))){
-        Front $bh2
-        ClickAt ([int]($r.Left+126)) ([int]($r.Top+23+$cyCorr));Log "clean click +126,+(23+$cyCorr)"
-        $t=0
-        while($t -lt 10){foreach($pat in @('onfirm','elete','sure')){$cd=FindWin $pat;if($cd -ne [IntPtr]::Zero -and $cd -ne $bh2){break};$cd=[IntPtr]::Zero};if($cd -ne [IntPtr]::Zero){break};Start-Sleep 2;$t+=2}
-        if($cd -ne [IntPtr]::Zero){Log "confirm dialog found t=$t";break}
-        # also try Alt+C mnemonic
-        Front $bh2;[System.Windows.Forms.SendKeys]::SendWait('%c');Log 'alt+c sent'
-        $t=0
-        while($t -lt 8){foreach($pat in @('onfirm','elete','sure')){$cd=FindWin $pat;if($cd -ne [IntPtr]::Zero -and $cd -ne $bh2){break};$cd=[IntPtr]::Zero};if($cd -ne [IntPtr]::Zero){break};Start-Sleep 2;$t+=2}
-        if($cd -ne [IntPtr]::Zero){Log "confirm dialog found after alt+c";break}
-      }
+      # Clean toolbar button: visual rel (150,45); clicks exact
+      ClickAt ([int]($r.Left+150)) ([int]($r.Top+45));Log 'clean click rel 150,45'
+      $t=0
+      while($t -lt 12){$cd=FindWin 'onfirm';if($cd -ne [IntPtr]::Zero -and $cd -ne $bh2){break};$cd=[IntPtr]::Zero;Start-Sleep 2;$t+=2}
+      if($cd -eq [IntPtr]::Zero){Front $bh2;[System.Windows.Forms.SendKeys]::SendWait('%c');Log 'alt+c sent';$t=0;while($t -lt 8){$cd=FindWin 'onfirm';if($cd -ne [IntPtr]::Zero -and $cd -ne $bh2){break};$cd=[IntPtr]::Zero;Start-Sleep 2;$t+=2}}
       Log "confirm handle=$cd"
       Start-Sleep 2;Mouse;Shot 'a3-confirm';Log 'a3-confirm'
-      if($cd -eq [IntPtr]::Zero){Get-Process -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowTitle} | ForEach-Object {Log "winC: $($_.ProcessName) :: $($_.MainWindowTitle)"}}
       if($cd -ne [IntPtr]::Zero){
-        $del=$false
-        try{$root=[Windows.Automation.AutomationElement]::FromHandle($cd);$all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $all){if($e.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and $e.Current.Name -like '*elete*'){$e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();$del=$true;break}}}catch{Log "del uia err"}
-        Log "delete btn uia=$del"
-        if(!$del){
+        # Delete is the LEFT button: center rel to dialog ~(173, bottom-22); Alt+D mnemonic first
+        Front $cd;[System.Windows.Forms.SendKeys]::SendWait('%d');Log 'alt+d sent'
+        Start-Sleep 6
+        if((FindWin 'onfirm') -ne [IntPtr]::Zero){
           $rd=RectOf $cd
-          foreach($dy in @($errVM,($errVM+25),0)){
-            ClickAt ([int]($rd.Right-70)) ([int]($rd.Bottom-35+$dy));Log "delete click right-70,bottom-(35-$dy) dy=$dy"
-            Start-Sleep 5
-            if((FindWin 'onfirm') -eq [IntPtr]::Zero -and (FindWin 'elete') -eq [IntPtr]::Zero){$del=$true;Log 'dialog gone after click';break}
-          }
+          ClickAt ([int]($rd.Left+173)) ([int]($rd.Bottom-22));Log 'delete exact click'
+          Start-Sleep 6
         }
-        if(!$del){$cdStill=FindWin 'onfirm';if($cdStill -ne [IntPtr]::Zero){Front $cdStill;[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Log 'delete ENTER fallback';Start-Sleep 3}}
+        if((FindWin 'onfirm') -ne [IntPtr]::Zero){Front $cd;[System.Windows.Forms.SendKeys]::SendWait('{TAB}');Start-Sleep 1;[System.Windows.Forms.SendKeys]::SendWait(' ');Log 'tab+space fallback';Start-Sleep 5}
+        Log "dialog gone=$((FindWin 'onfirm') -eq [IntPtr]::Zero)"
         Start-Sleep 25
-      }
+      } else {Get-Process -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowTitle} | ForEach-Object {Log "winC: $($_.ProcessName) :: $($_.MainWindowTitle)"}}
       Mouse;Shot 'a4-done';Log 'a4-done'
     } else {
       Log 'SKIP clean: nothing checked'
