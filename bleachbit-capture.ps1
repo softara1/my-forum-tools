@@ -96,6 +96,15 @@ while((Get-Date) -lt $deadline){
   $n++
 }
 Log "pages=$n setupGone=$((ProcWin $Wt) -eq [IntPtr]::Zero)"
+$iniDir="$env:APPDATA\BleachBit";New-Item -ItemType Directory -Force $iniDir|Out-Null
+@"
+[bleachbit]
+expert_mode = True
+
+[System]
+Temporary files = True
+"@ | Set-Content "$iniDir\bleachbit.ini" -Encoding UTF8
+Log "ini seeded"
 $A=$false;$bh=[IntPtr]::Zero;$t=0
 while($t -lt 120){$p=Get-Process bleachbit -ErrorAction SilentlyContinue | Select-Object -First 1;if($p -and $p.MainWindowHandle -ne [IntPtr]::Zero){$bh=$p.MainWindowHandle;$A=$true;break};Start-Sleep 3;$t+=3}
 Log "bbwin $A t=$t"
@@ -125,64 +134,36 @@ if($A){
     Mouse;Shot 'a1-main';Log 'a1-main'
     $r=RectOf $bh2
     Log "main rect=$($r.Left),$($r.Top),$($r.Right),$($r.Bottom)"
-    # v11: clicks are EXACT; GetWindowRect.Top sits ~22-26px ABOVE the visible window.
-    # Temporary files row: visual y = rect.Top+242, checkbox visual x = rect.Left+256 (from v9/v10 shots).
-    $cbx=[int]($r.Left+246);$cby=[int]($r.Top+232)
-    $tgl=$false
-    try{$root=[Windows.Automation.AutomationElement]::FromHandle($bh2);$all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $all){if($e.Current.ControlType -eq [Windows.Automation.ControlType]::CheckBox -and $e.Current.Name -like 'Temporary*'){$e.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle();$tgl=$true;break}}}catch{Log "tgl uia err"}
-    Log "toggle temp uia=$tgl"
-    if(!$tgl){
-      # focus the tree with one forgiving click in its middle
-      ClickAt ([int]($r.Left+200)) ([int]($r.Top+300));Log 'tree focus click'
-      [System.Windows.Forms.SendKeys]::SendWait('{HOME}');Start-Sleep 1
-      # adaptive DOWN navigation: stop when the blue selected band reaches the Temporary files row
-      $targetY=[int]($r.Top+242);$onRow=$false
-      for($i=0;$i -lt 14;$i++){
-        $px=PixelAt ([int]($r.Left+150)) $targetY
-        $parts=$px -split ','
-        if($parts.Count -eq 3 -and [int]$parts[2] -gt 110 -and [int]$parts[0] -lt 90){$onRow=$true;Log "on Temporary files row after $i downs px=$px";break}
-        [System.Windows.Forms.SendKeys]::SendWait('{DOWN}');Start-Sleep -Milliseconds 600
-      }
-      Log "onRow=$onRow"
-      $h0=HashCrop $cbx $cby 20 20;Log "cb hash0=$h0"
-      [System.Windows.Forms.SendKeys]::SendWait(' ');Start-Sleep 2
-      $h1=HashCrop $cbx $cby 20 20;Log "cb hash1=$h1"
-      if($h1 -ne $h0){$tgl=$true;Log 'CHECKBOX TOGGLED via kb'}
-      if(!$tgl){
-        # exact click on the checkbox square
-        ClickAt ([int]($r.Left+256)) ([int]($r.Top+242));Log 'checkbox exact click'
-        Start-Sleep 1
-        $h2=HashCrop $cbx $cby 20 20;Log "cb hash2=$h2"
-        if($h2 -ne $h0){$tgl=$true;Log 'CHECKBOX TOGGLED via exact click'}
-      }
-      if(!$tgl){Log 'FAIL checkbox not toggled';Mouse;Shot 'a2-fail'}
+    # v12: selections pre-seeded in bleachbit.ini (expert mode + System\Temporary files)
+    $cbColX=[int]($r.Left+272)
+    $foundY=-1
+    for($y=60;$y -lt 660;$y+=3){
+      $px=PixelAt $cbColX ([int]($r.Top+$y))
+      $parts=$px -split ','
+      if($parts.Count -eq 3 -and [int]$parts[2] -gt 170 -and [int]$parts[1] -gt 100 -and [int]$parts[0] -lt 120){$foundY=$y;break}
     }
-    Start-Sleep 2;Mouse;Shot 'a2-checked';Log "a2-checked tgl=$tgl"
+    Log "checked-box scan foundY=$foundY"
+    $tgl=($foundY -gt 0)
     if($tgl){
-      $cd=[IntPtr]::Zero
-      # Clean toolbar button: visual rel (150,45); clicks exact
+      # select the checked row so the shot shows it clearly (click its label)
+      ClickAt ([int]($r.Left+150)) ([int]($r.Top+$foundY));Log "row label click at rel y=$foundY"
+      Start-Sleep 2;Mouse;Shot 'a2-checked';Log 'a2-checked'
       ClickAt ([int]($r.Left+150)) ([int]($r.Top+45));Log 'clean click rel 150,45'
-      $t=0
+      $t=0;$cd=[IntPtr]::Zero
       while($t -lt 12){$cd=FindWin 'onfirm';if($cd -ne [IntPtr]::Zero -and $cd -ne $bh2){break};$cd=[IntPtr]::Zero;Start-Sleep 2;$t+=2}
-      if($cd -eq [IntPtr]::Zero){Front $bh2;[System.Windows.Forms.SendKeys]::SendWait('%c');Log 'alt+c sent';$t=0;while($t -lt 8){$cd=FindWin 'onfirm';if($cd -ne [IntPtr]::Zero -and $cd -ne $bh2){break};$cd=[IntPtr]::Zero;Start-Sleep 2;$t+=2}}
       Log "confirm handle=$cd"
       Start-Sleep 2;Mouse;Shot 'a3-confirm';Log 'a3-confirm'
       if($cd -ne [IntPtr]::Zero){
-        # Delete is the LEFT button: center rel to dialog ~(173, bottom-22); Alt+D mnemonic first
         Front $cd;[System.Windows.Forms.SendKeys]::SendWait('%d');Log 'alt+d sent'
         Start-Sleep 6
-        if((FindWin 'onfirm') -ne [IntPtr]::Zero){
-          $rd=RectOf $cd
-          ClickAt ([int]($rd.Left+173)) ([int]($rd.Bottom-22));Log 'delete exact click'
-          Start-Sleep 6
-        }
+        if((FindWin 'onfirm') -ne [IntPtr]::Zero){$rd=RectOf $cd;ClickAt ([int]($rd.Left+173)) ([int]($rd.Bottom-22));Log 'delete exact click';Start-Sleep 6}
         if((FindWin 'onfirm') -ne [IntPtr]::Zero){Front $cd;[System.Windows.Forms.SendKeys]::SendWait('{TAB}');Start-Sleep 1;[System.Windows.Forms.SendKeys]::SendWait(' ');Log 'tab+space fallback';Start-Sleep 5}
         Log "dialog gone=$((FindWin 'onfirm') -eq [IntPtr]::Zero)"
         Start-Sleep 25
       } else {Get-Process -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowTitle} | ForEach-Object {Log "winC: $($_.ProcessName) :: $($_.MainWindowTitle)"}}
       Mouse;Shot 'a4-done';Log 'a4-done'
     } else {
-      Log 'SKIP clean: nothing checked'
+      Log 'FAIL no checked box found';Mouse;Shot 'a2-fail'
     }
   }
 }
