@@ -1,29 +1,41 @@
-2026-12-02T23:20:09 iwr done
-2026-12-02T23:20:10 sig=Valid signer=CN=Kovid Goyal, O=Kovid Goyal, L=Mumbai, S=Maharashtra, C=IN
-2026-12-02T23:20:11 hash=241193d5045bdcbc3e7ec000c22ede0b5da1fd2e91e83fa0b17f0e1f67174480
-2026-12-02T23:20:16 setup handle=66072 t=3
-2026-12-02T23:20:18 shot p1 rect=262,165,761,554
-2026-12-02T23:20:20 accept uia=False
-2026-12-02T23:20:23 accept click +34,+277
-2026-12-02T23:20:25 advanced uia=False
-2026-12-02T23:20:27 advanced click +375,+360
-2026-12-02T23:20:34 shot p2-options
-2026-12-02T23:20:35 install uia=False
-2026-12-02T23:20:37 install click right-100,bottom-29
-2026-12-02T23:20:55 shot p3-progress
-2026-12-02T23:20:55 finishbtn True
-2026-12-02T23:20:58 shot p4-finish
-2026-12-02T23:21:01 finish clicked ok=False
-2026-12-02T23:21:21 setupGone=False
-2026-12-02T23:21:25 msi gone=True
-2026-12-02T23:21:25 cal=C:\Program Files\Calibre2\calibre.exe cdb=C:\Program Files\Calibre2\calibredb.exe
-2026-12-02T23:23:25 wizard handle=0 t=120
-2026-12-02T23:23:25 wizard gone i=0
-2026-12-02T23:25:55 main handle=0 t=150
-2026-12-02T23:26:02 cdb: Added book ids: 1
-2026-12-02T23:26:02 cdblist: id title       authors 
-1 sample-book Unknown
-2026-12-02T23:28:32 main2 handle=0 t=150
-2026-12-02T23:28:32 after-relaunch win: calibre :: calibre Welcome wizard
-2026-12-02T23:28:32 after-relaunch win: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-2026-12-02T23:28:32 finished
+2026-12-02T23:47:07 iwr done
+2026-12-02T23:47:08 sig=Valid signer=CN=Kovid Goyal, O=Kovid Goyal, L=Mumbai, S=Maharashtra, C=IN
+2026-12-02T23:47:08 hash=241193d5045bdcbc3e7ec000c22ede0b5da1fd2e91e83fa0b17f0e1f67174480
+2026-12-02T23:47:13 setup handle=66066 t=3
+2026-12-02T23:47:16 shot p1 rect=262,165,761,554
+2026-12-02T23:47:16 accept uia=False
+2026-12-02T23:47:19 accept click +34,+277
+2026-12-02T23:47:21 advanced uia=False
+2026-12-02T23:47:24 advanced click +375,+360
+2026-12-02T23:47:31 shot p2-options
+2026-12-02T23:47:31 install uia=False
+2026-12-02T23:47:33 install click right-100,bottom-29
+2026-12-02T23:47:51 shot p3-progress
+2026-12-02T23:47:51 finishbtn True
+2026-12-02T23:47:54 shot p4-finish
+2026-12-02T23:47:57 finish clicked ok=False
+2026-12-02T23:48:17 setupGone=False
+2026-12-02T23:48:21 msi gone=True
+2026-12-02T23:48:21 cal=C:\Program Files\Calibre2\calibre.exe cdb=C:\Program Files\Calibre2\calibredb.exe
+2026-12-02T23:48:28 launch1 wizard shot p=0 rect=194,60,810,619
+2026-12-02T23:48:31 launch1 wizard next ok=True
+2026-12-02T23:48:40 launch1 wizard shot p=1 rect=194,60,810,619
+2026-12-02T23:48:43 launch1 wizard next ok=True
+2026-12-02T23:48:52 launch1 wizard shot p=2 rect=194,60,810,619
+2026-12-02T23:48:52 launch1 wizard finish ok=True
+2026-12-02T23:49:17 launch1 main handle=131642 t=4
+2026-12-02T23:49:23 cdb: Added book ids: 2
+2026-12-02T23:49:24 cdblist: id title             authors       
+1 Quick Start Guide John Schember
+2 sample-book       Unknown
+2026-12-02T23:49:28 launch2 main handle=197172 t=4
+2026-12-02T23:49:28 after-relaunch win: calibre :: calibre — || Calibre Library ||
+2026-12-02T23:49:28 after-relaunch win: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2026-12-02T23:49:41 a0
+2026-12-02T23:49:45 list click try=1 for editmeta
+2026-12-02T23:49:54 editmeta handle=459160 try=1
+2026-12-02T23:50:01 a1
+2026-12-02T23:50:13 list click try=1 for convert
+2026-12-02T23:50:19 convert handle=262718 try=1
+2026-12-02T23:50:25 a2
+2026-12-02T23:50:30 finished
