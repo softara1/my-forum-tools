@@ -1,0 +1,13 @@
+2026-12-02T21:47:01 iwr done
+2026-12-02T21:47:02 sig=Valid signer=CN=Kovid Goyal, O=Kovid Goyal, L=Mumbai, S=Maharashtra, C=IN
+2026-12-02T21:47:02 hash=241193d5045bdcbc3e7ec000c22ede0b5da1fd2e91e83fa0b17f0e1f67174480
+2026-12-02T21:47:08 setup handle=131478 t=3
+2026-12-02T21:47:11 shot p1 rect=262,165,761,554
+2026-12-02T21:47:23 click no-effect n=0 k=0
+2026-12-02T21:47:30 click no-effect n=0 k=1
+2026-12-02T21:47:32 radio fallback click
+2026-12-02T21:47:39 click no-effect n=0 k=2
+2026-12-02T21:47:39 no-advance n=0 waiting-for-finish
+2026-12-02T21:52:40 finishbtn False
+2026-12-02T21:52:45 finish clicked2
+2026-12-02T21:53:00 setupGone=False
