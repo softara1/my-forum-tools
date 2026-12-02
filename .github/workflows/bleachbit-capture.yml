@@ -1,31 +1,31 @@
 name: bleachbit-capture
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - '**bleachbit-capture*'
+    paths: ['**bleachbit-capture*']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  cap:
+  capture:
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Capture BleachBit installer
+      - name: capture
         shell: powershell
-        run: |
-          $s=Get-ChildItem -Path . -Filter '*bleachbit-capture.ps1' | Select-Object -First 1
-          & $s.FullName
-      - name: Store screenshots
+        run: .\bleachbit-capture.ps1
+      - name: commit shots
         if: always()
         shell: bash
         run: |
-          git config user.name bot
-          git config user.email bot@users.noreply.github.com
-          git add -A
-          git commit -m 'BleachBit installer screenshots' || true
+          git config user.name ci
+          git config user.email ci@local
+          rm -f *.msi *.exe sample-book.txt
+          git add -A -- bleachbit-shots/
+          git commit -m "bleachbit shots" --allow-empty
+          pushed=0
           for i in 1 2 3 4 5; do
-            git pull --rebase --autostash && git push && break
+            git pull --rebase --autostash && git push && { pushed=1; break; }
             sleep 10
           done
+          if [ "$pushed" != "1" ]; then echo PUSH_FAILED; exit 1; fi
