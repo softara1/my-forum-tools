@@ -9,7 +9,16 @@ public class U32{
  [DllImport("user32.dll")]public static extern bool GetWindowRect(System.IntPtr h, out RECT r);
  [DllImport("user32.dll")]public static extern bool SetForegroundWindow(System.IntPtr h);
  [DllImport("user32.dll")]public static extern bool ShowWindow(System.IntPtr h, int c);
+ [DllImport("user32.dll")]public static extern bool EnumWindows(EnumProc cb, System.IntPtr l);
+ [DllImport("user32.dll")]public static extern int GetWindowText(System.IntPtr h, System.Text.StringBuilder s, int n);
+ [DllImport("user32.dll")]public static extern bool IsWindowVisible(System.IntPtr h);
+ public delegate bool EnumProc(System.IntPtr h, System.IntPtr l);
  public struct RECT{public int Left;public int Top;public int Right;public int Bottom;}
+ public static System.IntPtr FindByTitle(string pat){
+   System.IntPtr found=System.IntPtr.Zero;
+   EnumWindows((h,l)=>{ if(!IsWindowVisible(h))return true; var sb=new System.Text.StringBuilder(512); GetWindowText(h,sb,512); var t=sb.ToString(); if(t.Length>0 && System.Text.RegularExpressions.Regex.IsMatch(t,pat,System.Text.RegularExpressions.RegexOptions.IgnoreCase)){found=h;return false;} return true;},System.IntPtr.Zero);
+   return found;
+ }
 }
 "@
 $out="$PWD\bleachbit-shots";New-Item -ItemType Directory -Force $out|Out-Null;Remove-Item "$out\*" -Force -ErrorAction SilentlyContinue
@@ -21,6 +30,7 @@ function ClickAt($x,$y){[U32]::SetCursorPos($x,$y);Start-Sleep -Milliseconds 400
 function HashCrop($x,$y,$w,$h){try{$b=New-Object Drawing.Bitmap $w,$h;$g=[Drawing.Graphics]::FromImage($b);$g.CopyFromScreen($x,$y,0,0,(New-Object Drawing.Size($w,$h)));$ms=New-Object IO.MemoryStream;$b.Save($ms,[Drawing.Imaging.ImageFormat]::Png);$g.Dispose();$b.Dispose();return [BitConverter]::ToString([Security.Cryptography.MD5]::Create().ComputeHash($ms.ToArray()))}catch{return 'err'}}
 function ProcWin($titlePat){$p=Get-Process -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowTitle -like $titlePat} | Select-Object -First 1;if($p){return $p.MainWindowHandle};return [IntPtr]::Zero}
 function RectOf($h){$r=New-Object U32+RECT;$null=[U32]::GetWindowRect($h,[ref]$r);return $r}
+function FindWin($pat){return [U32]::FindByTitle($pat)}
 function Front($h){$null=[U32]::ShowWindow($h,9);$null=[U32]::SetForegroundWindow($h);Start-Sleep 1}
 $exe="$PWD\BleachBit-6.0.6-setup.exe"
 $expect='a8d27535cdc53e89c21090eabca6026d32c4d385863f8dfc6fc8814bda7881c4'
@@ -93,23 +103,48 @@ if(!$A){
 }
 Get-Process -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowTitle} | ForEach-Object {Log "win3: $($_.ProcessName) :: $($_.MainWindowTitle)"}
 if($A){
-  Start-Sleep 6;Front $bh
-  Mouse;Shot 'a0-main';Log 'a0'
-  $r=RectOf $bh
-  $tgl=$false
-  try{$root=[Windows.Automation.AutomationElement]::FromHandle($bh);$all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $all){if($e.Current.ControlType -eq [Windows.Automation.ControlType]::CheckBox -and $e.Current.Name -like 'Temporary*'){$e.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle();$tgl=$true;break}}}catch{Log "tgl uia err"}
-  Log "toggle temp $tgl"
-  if(!$tgl){ClickAt ([int]($r.Left+45)) ([int]($r.Top+170));Log 'toggle fallback click'}
-  Start-Sleep 2;Mouse;Shot 'a1-checked';Log 'a1'
-  $cl=$false
-  try{$root=[Windows.Automation.AutomationElement]::FromHandle($bh);$all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $all){if($e.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and $e.Current.Name -eq 'Clean'){$e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();$cl=$true;break}}}catch{Log "clean uia err"}
-  Log "clean btn $cl"
-  if(!$cl){ClickAt ([int]($r.Left+110)) ([int]($r.Top+45));Log 'clean fallback click'}
-  Start-Sleep 6;Mouse;Shot 'a2-confirm';Log 'a2'
-  $del=$false
-  try{$kids=[Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $kids){if($e.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and $e.Current.Name -eq 'Delete'){$e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();$del=$true;break}}}catch{Log "del uia err"}
-  Log "delete btn $del"
-  Start-Sleep 25;Mouse;Shot 'a3-done';Log 'a3'
+  $fc=[IntPtr]::Zero;$t=0
+  while($t -lt 45){$fc=FindWin 'Font check';if($fc -ne [IntPtr]::Zero){break};Start-Sleep 3;$t+=3}
+  Log "fontcheck handle=$fc t=$t"
+  if($fc -ne [IntPtr]::Zero){
+    Front $fc;Mouse;Shot 'a0-fontcheck';Log 'a0-fontcheck'
+    $rf=RectOf $fc
+    $okf=$false
+    try{$root=[Windows.Automation.AutomationElement]::FromHandle($fc);$all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $all){if($e.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and $e.Current.Name -like '*okay*'){$e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();$okf=$true;break}}}catch{Log "fc uia err"}
+    Log "fc uia ok=$okf"
+    if(!$okf){ClickAt ([int]($rf.Left+122)) ([int]($rf.Top+120));Log 'fc fallback click'}
+    Start-Sleep 3
+    if((FindWin 'Font check') -ne [IntPtr]::Zero){Front $fc;[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep 3;Log 'fc enter fallback'}
+    Log "fc gone=$((FindWin 'Font check') -eq [IntPtr]::Zero)"
+  }
+  $bh2=[IntPtr]::Zero;$p=Get-Process bleachbit -ErrorAction SilentlyContinue | Select-Object -First 1
+  if($p){$bh2=$p.MainWindowHandle}
+  if($bh2 -ne [IntPtr]::Zero){
+    Front $bh2;Start-Sleep 2
+    Mouse;Shot 'a1-main';Log 'a1-main'
+    $r=RectOf $bh2
+    $tgl=$false
+    try{$root=[Windows.Automation.AutomationElement]::FromHandle($bh2);$all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $all){if($e.Current.ControlType -eq [Windows.Automation.ControlType]::CheckBox -and $e.Current.Name -like 'Temporary*'){$e.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle();$tgl=$true;break}}}catch{Log "tgl uia err"}
+    Log "toggle temp $tgl"
+    if(!$tgl){ClickAt ([int]($r.Left+232)) ([int]($r.Top+223));Log 'toggle fallback click +232,+223'}
+    Start-Sleep 2;Mouse;Shot 'a2-checked';Log 'a2-checked'
+    $cl=$false
+    try{$root=[Windows.Automation.AutomationElement]::FromHandle($bh2);$all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $all){if($e.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and $e.Current.Name -eq 'Clean'){$e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();$cl=$true;break}}}catch{Log "clean uia err"}
+    Log "clean btn $cl"
+    if(!$cl){ClickAt ([int]($r.Left+108)) ([int]($r.Top+27));Log 'clean fallback click +108,+27'}
+    Start-Sleep 8;Mouse;Shot 'a3-confirm';Log 'a3-confirm'
+    $cd=[IntPtr]::Zero;$t=0
+    while($t -lt 30){foreach($pat in @('onfirm','elete','sure')){$cd=FindWin $pat;if($cd -ne [IntPtr]::Zero){break}};if($cd -ne [IntPtr]::Zero){break};Start-Sleep 3;$t+=3}
+    Log "confirm handle=$cd t=$t"
+    if($cd -ne [IntPtr]::Zero){
+      $del=$false
+      try{$root=[Windows.Automation.AutomationElement]::FromHandle($cd);$all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $all){if($e.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and $e.Current.Name -like '*elete*'){$e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();$del=$true;break}}}catch{Log "del uia err"}
+      Log "delete btn $del"
+      if(!$del){$rd=RectOf $cd;ClickAt ([int]($rd.Right-70)) ([int]($rd.Bottom-35));Log 'delete fallback click right-70,bottom-35'}
+      Start-Sleep 25
+    }
+    Mouse;Shot 'a4-done';Log 'a4-done'
+  }
 }
 Get-ChildItem $out -Filter *.png | ForEach-Object {[Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))|Set-Content ($_.FullName+'.b64.txt') -NoNewline}
 Log 'finished'
