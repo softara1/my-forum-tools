@@ -126,7 +126,14 @@ if($A){
     $tgl=$false
     try{$root=[Windows.Automation.AutomationElement]::FromHandle($bh2);$all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $all){if($e.Current.ControlType -eq [Windows.Automation.ControlType]::CheckBox -and $e.Current.Name -like 'Temporary*'){$e.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle();$tgl=$true;break}}}catch{Log "tgl uia err"}
     Log "toggle temp $tgl"
-    if(!$tgl){ClickAt ([int]($r.Left+232)) ([int]($r.Top+223));Log 'toggle fallback click +232,+223'}
+    if(!$tgl){
+      Front $bh2
+      ClickAt ([int]($r.Left+90)) ([int]($r.Top+85));Log 'row click +90,+85 (first row label)'
+      Start-Sleep 1
+      for($i=0;$i -lt 6;$i++){[System.Windows.Forms.SendKeys]::SendWait('{DOWN}');Start-Sleep -Milliseconds 500}
+      [System.Windows.Forms.SendKeys]::SendWait(' ');Log 'keyboard: 6xDOWN + SPACE'
+      Start-Sleep 1
+    }
     Start-Sleep 2;Mouse;Shot 'a2-checked';Log 'a2-checked'
     $cl=$false
     try{$root=[Windows.Automation.AutomationElement]::FromHandle($bh2);$all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $all){if($e.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and $e.Current.Name -eq 'Clean'){$e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();$cl=$true;break}}}catch{Log "clean uia err"}
@@ -134,13 +141,16 @@ if($A){
     if(!$cl){ClickAt ([int]($r.Left+108)) ([int]($r.Top+27));Log 'clean fallback click +108,+27'}
     Start-Sleep 8;Mouse;Shot 'a3-confirm';Log 'a3-confirm'
     $cd=[IntPtr]::Zero;$t=0
-    while($t -lt 30){foreach($pat in @('onfirm','elete','sure')){$cd=FindWin $pat;if($cd -ne [IntPtr]::Zero){break}};if($cd -ne [IntPtr]::Zero){break};Start-Sleep 3;$t+=3}
+    while($t -lt 30){foreach($pat in @('onfirm','elete','sure','BleachBit')){$cd=FindWin $pat;if($cd -ne [IntPtr]::Zero -and $cd -ne $bh2){break};$cd=[IntPtr]::Zero};if($cd -ne [IntPtr]::Zero){break};Start-Sleep 3;$t+=3}
     Log "confirm handle=$cd t=$t"
+    if($cd -eq [IntPtr]::Zero){Get-Process -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowTitle} | ForEach-Object {Log "winC: $($_.ProcessName) :: $($_.MainWindowTitle)"}}
     if($cd -ne [IntPtr]::Zero){
       $del=$false
       try{$root=[Windows.Automation.AutomationElement]::FromHandle($cd);$all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $all){if($e.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and $e.Current.Name -like '*elete*'){$e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();$del=$true;break}}}catch{Log "del uia err"}
       Log "delete btn $del"
       if(!$del){$rd=RectOf $cd;ClickAt ([int]($rd.Right-70)) ([int]($rd.Bottom-35));Log 'delete fallback click right-70,bottom-35'}
+      Start-Sleep 4
+      $cdStill=FindWin 'onfirm';if($cdStill -ne [IntPtr]::Zero){Front $cdStill;[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Log 'delete ENTER fallback';Start-Sleep 3}
       Start-Sleep 25
     }
     Mouse;Shot 'a4-done';Log 'a4-done'
