@@ -15,6 +15,7 @@ jobs:
         shell: powershell
         run: .\calibre-capture.ps1
       - name: commit shots
+        if: always()
         shell: pwsh
         run: |
           git config user.name ci; git config user.email ci@local
