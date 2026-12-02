@@ -1,53 +1,40 @@
-2026-12-02T23:13:04 iwr done
-2026-12-02T23:13:05 sha256=a8d27535cdc53e89c21090eabca6026d32c4d385863f8dfc6fc8814bda7881c4
-2026-12-02T23:13:14 win: BleachBit-6.0.6-setup :: Installer Language
-2026-12-02T23:13:14 win: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-2026-12-02T23:13:18 lang uia ok=False
-2026-12-02T23:13:19 lang enter sent
-2026-12-02T23:13:22 setup handle=393622 t=0
-2026-12-02T23:13:25 shot p1 rect=260,165,763,555
-2026-12-02T23:13:31 advanced n=0
-2026-12-02T23:13:34 shot p2 rect=260,165,763,555
-2026-12-02T23:13:41 click no-effect n=1 k=0
-2026-12-02T23:13:48 click no-effect n=1 k=1
-2026-12-02T23:13:51 license radio click at +29,+300
-2026-12-02T23:14:00 advanced n=1
-2026-12-02T23:14:03 shot p3 rect=260,165,763,555
-2026-12-02T23:14:10 advanced n=2
-2026-12-02T23:14:13 shot p4 rect=260,165,763,555
-2026-12-02T23:14:19 advanced n=3
-2026-12-02T23:14:22 shot p5 rect=260,165,763,555
-2026-12-02T23:14:29 advanced n=4
-2026-12-02T23:14:32 shot p6 rect=260,165,763,555
-2026-12-02T23:14:32 installed file present n=5 - finish clicking
-2026-12-02T23:14:43 finish wait k=0
-2026-12-02T23:14:53 finish closed k=1
-2026-12-02T23:14:53 pages=5 setupGone=True
-2026-12-02T23:14:53 bbwin True t=0
-2026-12-02T23:14:53 win3: bleachbit :: BleachBit
-2026-12-02T23:14:53 win3: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-2026-12-02T23:14:53 fontcheck handle=262624 t=0
-2026-12-02T23:14:56 a0-fontcheck
-2026-12-02T23:14:56 fc uia ok=False
-2026-12-02T23:14:59 fc fallback click
-2026-12-02T23:15:06 fc enter fallback
-2026-12-02T23:15:06 fc gone=True
-2026-12-02T23:15:11 a1-main
-2026-12-02T23:15:11 main rect=86,10,938,709
-2026-12-02T23:15:11 toggle temp uia=False
-2026-12-02T23:15:13 tree focus click
-2026-12-02T23:15:20 on Temporary files row after 8 downs px=21,83,158
-2026-12-02T23:15:20 onRow=True
-2026-12-02T23:15:20 cb hash0=D2-E6-C9-34-2A-E9-4A-FB-35-44-A5-50-A3-91-72-51
-2026-12-02T23:15:22 cb hash1=D2-E6-C9-34-2A-E9-4A-FB-35-44-A5-50-A3-91-72-51
-2026-12-02T23:15:24 checkbox exact click
-2026-12-02T23:15:25 cb hash2=D2-CC-98-B9-93-95-C7-37-10-21-0E-33-4E-53-B5-38
-2026-12-02T23:15:25 CHECKBOX TOGGLED via exact click
-2026-12-02T23:15:29 a2-checked tgl=True
-2026-12-02T23:15:32 clean click rel 150,45
-2026-12-02T23:15:32 confirm handle=655480
-2026-12-02T23:15:36 a3-confirm
-2026-12-02T23:15:37 alt+d sent
-2026-12-02T23:15:43 dialog gone=True
-2026-12-02T23:16:10 a4-done
-2026-12-02T23:16:10 finished
+2026-12-02T23:42:38 iwr done
+2026-12-02T23:42:39 sha256=a8d27535cdc53e89c21090eabca6026d32c4d385863f8dfc6fc8814bda7881c4
+2026-12-02T23:42:48 win: BleachBit-6.0.6-setup :: Installer Language
+2026-12-02T23:42:48 win: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2026-12-02T23:42:52 lang uia ok=False
+2026-12-02T23:42:53 lang enter sent
+2026-12-02T23:42:56 setup handle=262494 t=0
+2026-12-02T23:42:59 shot p1 rect=260,165,763,555
+2026-12-02T23:43:05 advanced n=0
+2026-12-02T23:43:08 shot p2 rect=260,165,763,555
+2026-12-02T23:43:15 click no-effect n=1 k=0
+2026-12-02T23:43:22 click no-effect n=1 k=1
+2026-12-02T23:43:25 license radio click at +29,+300
+2026-12-02T23:43:34 advanced n=1
+2026-12-02T23:43:37 shot p3 rect=260,165,763,555
+2026-12-02T23:43:43 advanced n=2
+2026-12-02T23:43:47 shot p4 rect=260,165,763,555
+2026-12-02T23:43:53 advanced n=3
+2026-12-02T23:43:56 shot p5 rect=260,165,763,555
+2026-12-02T23:44:03 advanced n=4
+2026-12-02T23:44:06 shot p6 rect=260,165,763,555
+2026-12-02T23:44:06 installed file present n=5 - finish clicking
+2026-12-02T23:44:17 finish wait k=0
+2026-12-02T23:44:27 finish closed k=1
+2026-12-02T23:44:27 pages=5 setupGone=True
+2026-12-02T23:44:27 ini seeded
+2026-12-02T23:44:27 bbwin True t=0
+2026-12-02T23:44:27 win3: bleachbit :: BleachBit
+2026-12-02T23:44:27 win3: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2026-12-02T23:44:27 fontcheck handle=197140 t=0
+2026-12-02T23:44:30 a0-fontcheck
+2026-12-02T23:44:30 fc uia ok=False
+2026-12-02T23:44:33 fc fallback click
+2026-12-02T23:44:40 fc enter fallback
+2026-12-02T23:44:40 fc gone=True
+2026-12-02T23:44:45 a1-main
+2026-12-02T23:44:45 main rect=86,10,938,709
+2026-12-02T23:44:48 checked-box scan foundY=-1
+2026-12-02T23:44:48 FAIL no checked box found
+2026-12-02T23:44:50 finished
