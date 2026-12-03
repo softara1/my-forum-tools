@@ -102,7 +102,7 @@ Start-Sleep 3
 1..60 | ForEach-Object {Set-Content -Path (Join-Path $env:TEMP "bbjunk$_.tmp") -Value ([string]::new('x',4096)) -ErrorAction SilentlyContinue}
 Log "junk temp files=$((Get-ChildItem $env:TEMP -Filter bbjunk*.tmp -ErrorAction SilentlyContinue).Count)"
 $iniDir="$env:APPDATA\BleachBit";New-Item -ItemType Directory -Force $iniDir|Out-Null
-$iniContent = "[bleachbit]`nexpert_mode = True`n`n[tree]`nsystem.tmp = true`n"
+$iniContent = "[bleachbit]`nexpert_mode = True`n`n[tree]`nsystem = true`nsystem.tmp = true`n"
 [IO.File]::WriteAllText("$iniDir\bleachbit.ini", $iniContent, (New-Object System.Text.UTF8Encoding($false)))
 Log "ini seeded (no BOM, [tree] system.tmp)"
 if(Test-Path $bbinst){Log "launch after seed: $bbinst";Start-Process $bbinst}
