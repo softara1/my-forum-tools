@@ -1,1 +1,31 @@
-
+name: calibre-advanced
+on:
+  push:
+    paths: ['**calibre-advanced*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: capture
+        shell: powershell
+        run: .\calibre-advanced.ps1
+      - name: commit shots
+        if: always()
+        shell: bash
+        run: |
+          git config user.name ci
+          git config user.email ci@local
+          rm -f *.msi *.exe
+          git add -A -- calibre-shots/
+          git commit -m "calibre advanced page shot" --allow-empty
+          pushed=0
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash && git push && { pushed=1; break; }
+            sleep 10
+          done
+          if [ "$pushed" != "1" ]; then echo PUSH_FAILED; exit 1; fi
