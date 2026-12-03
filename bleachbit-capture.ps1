@@ -97,14 +97,9 @@ while((Get-Date) -lt $deadline){
 }
 Log "pages=$n setupGone=$((ProcWin $Wt) -eq [IntPtr]::Zero)"
 $iniDir="$env:APPDATA\BleachBit";New-Item -ItemType Directory -Force $iniDir|Out-Null
-@"
-[bleachbit]
-expert_mode = True
-
-[System]
-Temporary files = True
-"@ | Set-Content "$iniDir\bleachbit.ini" -Encoding UTF8
-Log "ini seeded"
+$iniContent = "[bleachbit]`nexpert_mode = True`n`n[tree]`nsystem.tmp = true`n"
+[IO.File]::WriteAllText("$iniDir\bleachbit.ini", $iniContent, (New-Object System.Text.UTF8Encoding($false)))
+Log "ini seeded (no BOM, [tree] system.tmp)"
 $A=$false;$bh=[IntPtr]::Zero;$t=0
 while($t -lt 120){$p=Get-Process bleachbit -ErrorAction SilentlyContinue | Select-Object -First 1;if($p -and $p.MainWindowHandle -ne [IntPtr]::Zero){$bh=$p.MainWindowHandle;$A=$true;break};Start-Sleep 3;$t+=3}
 Log "bbwin $A t=$t"
