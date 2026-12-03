@@ -1,40 +1,40 @@
-2026-12-02T23:42:38 iwr done
-2026-12-02T23:42:39 sha256=a8d27535cdc53e89c21090eabca6026d32c4d385863f8dfc6fc8814bda7881c4
-2026-12-02T23:42:48 win: BleachBit-6.0.6-setup :: Installer Language
-2026-12-02T23:42:48 win: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-2026-12-02T23:42:52 lang uia ok=False
-2026-12-02T23:42:53 lang enter sent
-2026-12-02T23:42:56 setup handle=262494 t=0
-2026-12-02T23:42:59 shot p1 rect=260,165,763,555
-2026-12-02T23:43:05 advanced n=0
-2026-12-02T23:43:08 shot p2 rect=260,165,763,555
-2026-12-02T23:43:15 click no-effect n=1 k=0
-2026-12-02T23:43:22 click no-effect n=1 k=1
-2026-12-02T23:43:25 license radio click at +29,+300
-2026-12-02T23:43:34 advanced n=1
-2026-12-02T23:43:37 shot p3 rect=260,165,763,555
-2026-12-02T23:43:43 advanced n=2
-2026-12-02T23:43:47 shot p4 rect=260,165,763,555
-2026-12-02T23:43:53 advanced n=3
-2026-12-02T23:43:56 shot p5 rect=260,165,763,555
-2026-12-02T23:44:03 advanced n=4
-2026-12-02T23:44:06 shot p6 rect=260,165,763,555
-2026-12-02T23:44:06 installed file present n=5 - finish clicking
-2026-12-02T23:44:17 finish wait k=0
-2026-12-02T23:44:27 finish closed k=1
-2026-12-02T23:44:27 pages=5 setupGone=True
-2026-12-02T23:44:27 ini seeded
-2026-12-02T23:44:27 bbwin True t=0
-2026-12-02T23:44:27 win3: bleachbit :: BleachBit
-2026-12-02T23:44:27 win3: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-2026-12-02T23:44:27 fontcheck handle=197140 t=0
-2026-12-02T23:44:30 a0-fontcheck
-2026-12-02T23:44:30 fc uia ok=False
-2026-12-02T23:44:33 fc fallback click
-2026-12-02T23:44:40 fc enter fallback
-2026-12-02T23:44:40 fc gone=True
-2026-12-02T23:44:45 a1-main
-2026-12-02T23:44:45 main rect=86,10,938,709
-2026-12-02T23:44:48 checked-box scan foundY=-1
-2026-12-02T23:44:48 FAIL no checked box found
-2026-12-02T23:44:50 finished
+2026-12-03T00:03:32 iwr done
+2026-12-03T00:03:32 sha256=a8d27535cdc53e89c21090eabca6026d32c4d385863f8dfc6fc8814bda7881c4
+2026-12-03T00:03:41 win: BleachBit-6.0.6-setup :: Installer Language
+2026-12-03T00:03:41 win: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2026-12-03T00:03:47 lang uia ok=False
+2026-12-03T00:03:48 lang enter sent
+2026-12-03T00:03:51 setup handle=262666 t=0
+2026-12-03T00:03:54 shot p1 rect=260,165,763,555
+2026-12-03T00:04:01 advanced n=0
+2026-12-03T00:04:04 shot p2 rect=260,165,763,555
+2026-12-03T00:04:11 click no-effect n=1 k=0
+2026-12-03T00:04:17 click no-effect n=1 k=1
+2026-12-03T00:04:21 license radio click at +29,+300
+2026-12-03T00:04:29 advanced n=1
+2026-12-03T00:04:32 shot p3 rect=260,165,763,555
+2026-12-03T00:04:39 advanced n=2
+2026-12-03T00:04:42 shot p4 rect=260,165,763,555
+2026-12-03T00:04:49 advanced n=3
+2026-12-03T00:04:52 shot p5 rect=260,165,763,555
+2026-12-03T00:04:58 advanced n=4
+2026-12-03T00:05:01 shot p6 rect=260,165,763,555
+2026-12-03T00:05:01 installed file present n=5 - finish clicking
+2026-12-03T00:05:12 finish wait k=0
+2026-12-03T00:05:23 finish closed k=1
+2026-12-03T00:05:23 pages=5 setupGone=True
+2026-12-03T00:05:23 ini seeded (no BOM, [tree] system.tmp)
+2026-12-03T00:05:23 bbwin True t=0
+2026-12-03T00:05:23 win3: bleachbit :: BleachBit
+2026-12-03T00:05:23 win3: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2026-12-03T00:05:23 fontcheck handle=196970 t=0
+2026-12-03T00:05:26 a0-fontcheck
+2026-12-03T00:05:26 fc uia ok=False
+2026-12-03T00:05:28 fc fallback click
+2026-12-03T00:05:35 fc enter fallback
+2026-12-03T00:05:35 fc gone=True
+2026-12-03T00:05:40 a1-main
+2026-12-03T00:05:40 main rect=86,10,938,709
+2026-12-03T00:05:44 checked-box scan foundY=-1
+2026-12-03T00:05:44 FAIL no checked box found
+2026-12-03T00:05:46 finished
