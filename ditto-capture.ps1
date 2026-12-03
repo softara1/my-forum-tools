@@ -40,32 +40,51 @@ if(!(Test-Path $exe)){Log 'FATAL no installer';exit 1}
 $h=(Get-FileHash $exe -Algorithm SHA256).Hash.ToLower();Log "sha256=$h"
 Log "size=$((Get-Item $exe).Length)"
 $sh.MinimizeAll();Start-Sleep 2
-$Wt='*Ditto*Setup*'
+$Wt='*Setup*Ditto*'
 Start-Process $exe
-$t=0;while($t -lt 90){if((ProcWin $Wt) -ne [IntPtr]::Zero -or (ProcWin '*Setup*Ditto*') -ne [IntPtr]::Zero){break};Start-Sleep 3;$t+=3}
-if((ProcWin $Wt) -eq [IntPtr]::Zero){$Wt='*Setup*Ditto*'}
-Start-Sleep 4
-ListWins 'win:'
-$names=@('p1','p2','p3','p4','p5','p6','p7')
+$t=0;$lh=[IntPtr]::Zero
+while($t -lt 90){$lh=FindWin 'Select Setup Language';if($lh -ne [IntPtr]::Zero){break};Start-Sleep 3;$t+=3}
+Log "lang handle=$lh t=$t"
+if($lh -ne [IntPtr]::Zero){
+  Front $lh;Mouse;Shot 'p0-language';Log 'p0-language'
+  [System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep 4;Log 'lang ENTER sent'
+}
+$t=0;$hw=[IntPtr]::Zero
+while($t -lt 120){$hw=ProcWin $Wt;if($hw -eq [IntPtr]::Zero){$hw=ProcWin '*Ditto*Setup*'};if($hw -ne [IntPtr]::Zero){break};Start-Sleep 3;$t+=3}
+Log "wizard handle=$hw t=$t"
+ListWins 'winW:'
+$names=@('p1','p2','p3','p4','p5','p6','p7','p8')
 $deadline=(Get-Date).AddMinutes(10);$n=0
-while((Get-Date) -lt $deadline){
+while((Get-Date) -lt $deadline -and $n -lt 8){
   $hw=ProcWin $Wt
-  if($hw -eq [IntPtr]::Zero){Log "setup gone n=$n";break}
+  if($hw -eq [IntPtr]::Zero){$hw=ProcWin '*Ditto*Setup*'}
+  if($hw -eq [IntPtr]::Zero){Log "wizard gone n=$n";break}
   Front $hw
   $r=RectOf $hw
-  if($n -lt 7){Mouse;Shot $names[$n];Log "shot $($names[$n]) rect=$($r.Left),$($r.Top),$($r.Right),$($r.Bottom)"}
-  $cx=[int]($r.Right-141);$cy=[int]($r.Bottom-23)
-  $hx=[int]($r.Left+155);$hy=[int]($r.Top+40)
+  Mouse;Shot $names[$n];Log "shot $($names[$n]) rect=$($r.Left),$($r.Top),$($r.Right),$($r.Bottom)"
+  $dexeA="$env:ProgramFiles\Ditto\Ditto.exe";$dexeB="${env:ProgramFiles(x86)}\Ditto\Ditto.exe"
+  if((Test-Path $dexeA) -or (Test-Path $dexeB)){Log 'installed marker present';Front $hw;[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep 6;if((ProcWin $Wt) -eq [IntPtr]::Zero){Log 'finish closed';break}}
+  $hx=[int]($r.Left+60);$hy=[int]($r.Top+50)
   $c0=HashCrop $hx $hy 300 200
   $adv=$false
-  for($k=0;$k -lt 5;$k++){
-    ClickAt $cx $cy;Start-Sleep 4
-    if((ProcWin $Wt) -eq [IntPtr]::Zero){$adv=$true;break}
+  Front $hw;[System.Windows.Forms.SendKeys]::SendWait('%n');Start-Sleep 4
+  if((ProcWin $Wt) -eq [IntPtr]::Zero){$adv=$true}else{$c1=HashCrop $hx $hy 300 200;if($c1 -ne $c0){$adv=$true}}
+  Log "alt-n adv=$adv"
+  if(!$adv){
+    Front $hw;[System.Windows.Forms.SendKeys]::SendWait('%a');Start-Sleep 1
+    [System.Windows.Forms.SendKeys]::SendWait('%n');Start-Sleep 4
     $c1=HashCrop $hx $hy 300 200
-    if($c1 -ne $c0){$adv=$true;break}
-    Log "no-adv k=$k"
+    if((ProcWin $Wt) -eq [IntPtr]::Zero -or $c1 -ne $c0){$adv=$true}
+    Log "alt-a+n adv=$adv"
   }
-  if(!$adv){Log 'stuck - enter fallback';Front $hw;[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep 4}
+  if(!$adv){
+    Front $hw;[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep 4
+    $c1=HashCrop $hx $hy 300 200
+    if((ProcWin $Wt) -eq [IntPtr]::Zero -or $c1 -ne $c0){$adv=$true}
+    Log "enter adv=$adv"
+  }
+  if(!$adv){Front $hw;ClickAt ([int]($r.Right-190)) ([int]($r.Bottom-35));Start-Sleep 4;$c1=HashCrop $hx $hy 300 200;if((ProcWin $Wt) -eq [IntPtr]::Zero -or $c1 -ne $c0){$adv=$true};Log "coord adv=$adv"}
+  if(!$adv){Log "STUCK n=$n";ListWins 'stuck:';break}
   $n++
 }
 Log "install loop done n=$n"
