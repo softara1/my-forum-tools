@@ -134,8 +134,8 @@ if($A){
     Mouse;Shot 'a1-main';Log 'a1-main'
     $r=RectOf $bh2
     Log "main rect=$($r.Left),$($r.Top),$($r.Right),$($r.Bottom)"
-    $STAGE='A'
-    $CHECK_REL_X=258;$CHECK_REL_Y=0
+    $STAGE='B'
+    $CHECK_REL_X=258;$CHECK_REL_Y=299
     Log "stage=$STAGE"
     ClickAt ([int]($r.Left+150)) ([int]($r.Top+81));Log 'tree focus click'
     [System.Windows.Forms.SendKeys]::SendWait('{END}');Start-Sleep 2;Log 'end sent'
@@ -151,7 +151,8 @@ if($A){
       $already=$false
       if($parts.Count -eq 3 -and [int]$parts[2] -gt 170 -and [int]$parts[1] -gt 100 -and [int]$parts[0] -lt 120){$already=$true}
       if($already){Log 'already checked - ini restore worked, no click'}else{ClickAt $bx $by;$after=PixelAt $bx $by;Log "checkbox px after=$after"}
-      Start-Sleep 2;Mouse;Shot 'a2-checked';Log 'a2-checked'
+      ClickAt ([int]($r.Left+150)) ([int]($r.Top+$CHECK_REL_Y));Log 'row label select click'
+      Mouse;Shot 'a2-checked';Log 'a2-checked'
       ClickAt ([int]($r.Left+150)) ([int]($r.Top+45));Log 'clean click rel 150,45'
       $t=0;$cd=[IntPtr]::Zero
       while($t -lt 12){$cd=FindWin 'onfirm';if($cd -ne [IntPtr]::Zero -and $cd -ne $bh2){break};$cd=[IntPtr]::Zero;Start-Sleep 2;$t+=2}
