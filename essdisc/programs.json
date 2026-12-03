@@ -184,7 +184,7 @@
   "version": "1.3.328",
   "url": "https://github.com/greenshot/greenshot/releases/download/v1.3.328/Greenshot-INSTALLER-1.3.328-RELEASE.exe",
   "file": "Greenshot-INSTALLER-1.3.328-RELEASE.exe",
-  "silent": "/VERYSILENT /NORESTART",
+  "silent": "/VERYSILENT /NORESTART /ALLUSERS /SUPPRESSMSGBOXES",
   "mode": "b",
   "kind": "exe"
  },
@@ -473,14 +473,14 @@
  {
   "id": "dropbox",
   "name": "Dropbox",
-  "desc": "تخزين ومزامنة الملفات",
+  "desc": "تخزين ومزامنة الملفات (يفتح الموقع الرسمي)",
   "license": "مجاني",
   "site": "https://www.dropbox.com/install",
   "version": "الأحدث",
-  "url": "https://www.dropbox.com/download?plat=win&full=1",
+  "url": "https://www.dropbox.com/install",
   "silent": "/S",
-  "mode": "o",
-  "kind": "exe",
+  "mode": "p",
+  "kind": "page",
   "pu": 0,
   "note": ""
  },
