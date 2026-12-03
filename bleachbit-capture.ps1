@@ -98,6 +98,8 @@ while((Get-Date) -lt $deadline){
 Log "pages=$n setupGone=$((ProcWin $Wt) -eq [IntPtr]::Zero)"
 Get-Process bleachbit -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep 3
+1..60 | ForEach-Object {Set-Content -Path (Join-Path $env:TEMP "bbjunk$_.tmp") -Value ([string]::new('x',4096)) -ErrorAction SilentlyContinue}
+Log "junk temp files=$((Get-ChildItem $env:TEMP -Filter bbjunk*.tmp -ErrorAction SilentlyContinue).Count)"
 $iniDir="$env:APPDATA\BleachBit";New-Item -ItemType Directory -Force $iniDir|Out-Null
 $iniContent = "[bleachbit]`nexpert_mode = True`n`n[tree]`nsystem.tmp = true`n"
 [IO.File]::WriteAllText("$iniDir\bleachbit.ini", $iniContent, (New-Object System.Text.UTF8Encoding($false)))
@@ -132,19 +134,23 @@ if($A){
     Mouse;Shot 'a1-main';Log 'a1-main'
     $r=RectOf $bh2
     Log "main rect=$($r.Left),$($r.Top),$($r.Right),$($r.Bottom)"
-    # v12: selections pre-seeded in bleachbit.ini (expert mode + System\Temporary files)
-    $cbColX=[int]($r.Left+272)
-    $foundY=-1
-    for($y=60;$y -lt 660;$y+=3){
-      $px=PixelAt $cbColX ([int]($r.Top+$y))
-      $parts=$px -split ','
-      if($parts.Count -eq 3 -and [int]$parts[2] -gt 170 -and [int]$parts[1] -gt 100 -and [int]$parts[0] -lt 120){$foundY=$y;break}
-    }
-    Log "checked-box scan foundY=$foundY"
-    $tgl=($foundY -gt 0)
-    if($tgl){
-      # select the checked row so the shot shows it clearly (click its label)
-      ClickAt ([int]($r.Left+150)) ([int]($r.Top+$foundY));Log "row label click at rel y=$foundY"
+    $STAGE='A'
+    $CHECK_REL_X=258;$CHECK_REL_Y=0
+    Log "stage=$STAGE"
+    ClickAt ([int]($r.Left+150)) ([int]($r.Top+81));Log 'tree focus click'
+    [System.Windows.Forms.SendKeys]::SendWait('{END}');Start-Sleep 2;Log 'end sent'
+    Mouse;Shot 'a1b-bottom';Log 'a1b-bottom'
+    $iniPath="$iniDir\bleachbit.ini"
+    Log "ini exists=$(Test-Path $iniPath)"
+    Get-Content $iniPath -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object {Log "ini> $_"}
+    Get-ChildItem $iniDir -ErrorAction SilentlyContinue | ForEach-Object {Log "inidir: $($_.Name) $($_.Length)"}
+    if($STAGE -eq 'B' -and $CHECK_REL_Y -gt 0){
+      $bx=[int]($r.Left+$CHECK_REL_X);$by=[int]($r.Top+$CHECK_REL_Y)
+      $before=PixelAt $bx $by;Log "checkbox px before=$before"
+      $parts=$before -split ','
+      $already=$false
+      if($parts.Count -eq 3 -and [int]$parts[2] -gt 170 -and [int]$parts[1] -gt 100 -and [int]$parts[0] -lt 120){$already=$true}
+      if($already){Log 'already checked - ini restore worked, no click'}else{ClickAt $bx $by;$after=PixelAt $bx $by;Log "checkbox px after=$after"}
       Start-Sleep 2;Mouse;Shot 'a2-checked';Log 'a2-checked'
       ClickAt ([int]($r.Left+150)) ([int]($r.Top+45));Log 'clean click rel 150,45'
       $t=0;$cd=[IntPtr]::Zero
@@ -161,7 +167,7 @@ if($A){
       } else {Get-Process -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowTitle} | ForEach-Object {Log "winC: $($_.ProcessName) :: $($_.MainWindowTitle)"}}
       Mouse;Shot 'a4-done';Log 'a4-done'
     } else {
-      Log 'FAIL no checked box found';Mouse;Shot 'a2-fail'
+      Log 'stageA complete - bottom shot + ini diagnostics only'
     }
   }
 }
