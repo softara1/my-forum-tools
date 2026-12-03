@@ -1,27 +1,33 @@
-2026-12-03T05:01:57 iwr done
-2026-12-03T05:01:57 sha256=fc354f1e9b9d2984099d4da93b4c569866dfe9bf1f590c1313e85e07f41224d3
-2026-12-03T05:01:57 size=5773896
-2026-12-03T05:03:33 win: DittoSetup_3_25_113_0.tmp :: Select Setup Language
-2026-12-03T05:03:33 win: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-2026-12-03T05:03:33 setup gone n=0
-2026-12-03T05:03:33 install loop done n=0
-2026-12-03T05:03:33 win2: DittoSetup_3_25_113_0.tmp :: Select Setup Language
-2026-12-03T05:03:33 win2: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-2026-12-03T05:03:33 ditto exe=C:\Program Files (x86)\Ditto\Ditto.exe exists=False
-2026-12-03T05:04:34 ditto proc=False t=60
-2026-12-03T05:04:43 a1-tray
-2026-12-03T05:04:49 a1b-tray-open
-2026-12-03T05:04:57 clipboard seeded
-2026-12-03T05:05:00 notepad=262492
-2026-12-03T05:05:30 ditto menu=0 t=30
-2026-12-03T05:05:30 win3: DittoSetup_3_25_113_0.tmp :: Select Setup Language
-2026-12-03T05:05:30 win3: notepad :: Untitled - Notepad
-2026-12-03T05:05:30 win3: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-2026-12-03T05:05:34 a2-menu
-2026-12-03T05:05:39 a3-search
-2026-12-03T05:05:51 a4-context
-2026-12-03T05:06:06 a5-pasted
-2026-12-03T05:06:06 win4: DittoSetup_3_25_113_0.tmp :: Select Setup Language
-2026-12-03T05:06:06 win4: notepad :: *Untitled - Notepad
-2026-12-03T05:06:06 win4: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-2026-12-03T05:06:07 finished
+2026-12-03T05:12:56 sha256=fc354f1e9b9d2984099d4da93b4c569866dfe9bf1f590c1313e85e07f41224d3
+2026-12-03T05:12:56 size=5773896
+2026-12-03T05:13:01 lang handle=262536 t=3
+2026-12-03T05:13:04 p0-language
+2026-12-03T05:13:08 lang ENTER sent
+2026-12-03T05:13:08 wizard handle=393608 t=0
+2026-12-03T05:13:08 winW: DittoSetup_3_25_113_0.tmp :: Setup - Ditto 3.25.113.0
+2026-12-03T05:13:08 winW: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2026-12-03T05:13:11 shot p1 rect=206,124,818,595
+2026-12-03T05:13:16 alt-n adv=True
+2026-12-03T05:13:19 shot p2 rect=206,124,818,595
+2026-12-03T05:13:24 alt-n adv=True
+2026-12-03T05:13:27 shot p3 rect=206,124,818,595
+2026-12-03T05:13:27 installed marker present
+2026-12-03T05:13:34 finish closed
+2026-12-03T05:13:34 install loop done n=2
+2026-12-03T05:13:34 win2: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2026-12-03T05:13:34 ditto exe=C:\Program Files\Ditto\Ditto.exe exists=True
+2026-12-03T05:13:34 ditto proc=True t=0
+2026-12-03T05:13:44 a1-tray
+2026-12-03T05:13:50 a1b-tray-open
+2026-12-03T05:13:57 clipboard seeded
+2026-12-03T05:14:00 notepad=262486
+2026-12-03T05:14:02 ditto menu=131674 t=2
+2026-12-03T05:14:02 win3: notepad :: Untitled - Notepad
+2026-12-03T05:14:02 win3: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2026-12-03T05:14:06 a2-menu
+2026-12-03T05:14:12 a3-search
+2026-12-03T05:14:24 a4-context
+2026-12-03T05:14:39 a5-pasted
+2026-12-03T05:14:39 win4: notepad :: *Untitled - Notepad
+2026-12-03T05:14:39 win4: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2026-12-03T05:14:39 finished
