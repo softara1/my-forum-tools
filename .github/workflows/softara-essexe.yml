@@ -64,4 +64,4 @@ jobs:
             essdisc/exe.sha256
             essdisc/*.png
             essdisc/*.txt
-          retention-days: 5
+          retention-days: 1
