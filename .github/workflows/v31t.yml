@@ -1,0 +1,23 @@
+name: v31-hta-check
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open HTA, screenshot both tabs
+        shell: pwsh
+        working-directory: essdisc/v31t
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $p=Start-Process mshta.exe -ArgumentList "`"$PWD\Start.hta`"" -PassThru
+          Start-Sleep 12
+          $b=[System.Windows.Forms.SystemInformation]::VirtualScreen; $bmp=New-Object System.Drawing.Bitmap $b.Width,$b.Height; $g=[System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $bmp.Save("v31.png")
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v31
+          path: essdisc/v31t/v31.png
+          retention-days: 1
