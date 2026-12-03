@@ -1,63 +1,63 @@
-2026-12-03T01:19:31 iwr done
-2026-12-03T01:19:31 sha256=a8d27535cdc53e89c21090eabca6026d32c4d385863f8dfc6fc8814bda7881c4
-2026-12-03T01:19:40 win: BleachBit-6.0.6-setup :: Installer Language
-2026-12-03T01:19:40 win: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-2026-12-03T01:19:44 lang uia ok=False
-2026-12-03T01:19:45 lang enter sent
-2026-12-03T01:19:48 setup handle=393320 t=0
-2026-12-03T01:19:51 shot p1 rect=260,165,763,555
-2026-12-03T01:19:58 advanced n=0
-2026-12-03T01:20:01 shot p2 rect=260,165,763,555
-2026-12-03T01:20:07 click no-effect n=1 k=0
-2026-12-03T01:20:14 click no-effect n=1 k=1
-2026-12-03T01:20:17 license radio click at +29,+300
-2026-12-03T01:20:26 advanced n=1
-2026-12-03T01:20:29 shot p3 rect=260,165,763,555
-2026-12-03T01:20:36 advanced n=2
-2026-12-03T01:20:39 shot p4 rect=260,165,763,555
-2026-12-03T01:20:45 advanced n=3
-2026-12-03T01:20:49 shot p5 rect=260,165,763,555
-2026-12-03T01:20:55 advanced n=4
-2026-12-03T01:20:58 shot p6 rect=260,165,763,555
-2026-12-03T01:20:58 installed file present n=5 - finish clicking
-2026-12-03T01:21:09 finish wait k=0
-2026-12-03T01:21:19 finish closed k=1
-2026-12-03T01:21:19 pages=5 setupGone=True
-2026-12-03T01:21:23 junk temp files=60
-2026-12-03T01:21:23 ini seeded (no BOM, [tree] system.tmp)
-2026-12-03T01:21:23 launch after seed: C:\Program Files (x86)\BleachBit\bleachbit.exe
-2026-12-03T01:21:26 bbwin True t=3
-2026-12-03T01:21:26 win3: bleachbit :: BleachBit
-2026-12-03T01:21:26 win3: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-2026-12-03T01:21:26 fontcheck handle=524778 t=0
-2026-12-03T01:21:29 a0-fontcheck
-2026-12-03T01:21:29 fc uia ok=False
-2026-12-03T01:21:31 fc fallback click
-2026-12-03T01:21:38 fc enter fallback
-2026-12-03T01:21:38 fc gone=True
-2026-12-03T01:21:43 a1-main
-2026-12-03T01:21:43 main rect=86,10,938,709
-2026-12-03T01:21:43 stage=B
-2026-12-03T01:21:46 tree focus click
-2026-12-03T01:21:48 end sent
-2026-12-03T01:21:50 a1b-bottom
-2026-12-03T01:21:50 ini exists=True
-2026-12-03T01:21:50 ini> [bleachbit]
-2026-12-03T01:21:50 ini> expert_mode = True
-2026-12-03T01:21:50 ini> 
-2026-12-03T01:21:50 ini> [tree]
-2026-12-03T01:21:50 ini> system.tmp = true
-2026-12-03T01:21:50 inidir: bleachbit.ini 57
-2026-12-03T01:21:50 already checked - ini restore worked, no click
-2026-12-03T01:21:53 row label select click
-2026-12-03T01:21:55 a2-checked
-2026-12-03T01:21:57 clean click rel 150,45
-2026-12-03T01:21:57 confirm handle=590300
-2026-12-03T01:22:01 a3-confirm
-2026-12-03T01:22:01 dialog rect=336,216,688,503
-2026-12-03T01:22:05 delete direct click
-2026-12-03T01:22:12 alt+d fallback
-2026-12-03T01:22:17 dialog gone=True
-2026-12-03T01:22:37 junk files left after clean=60
-2026-12-03T01:22:39 a4-done
-2026-12-03T01:22:39 finished
+2026-12-03T01:32:02 iwr done
+2026-12-03T01:32:02 sha256=a8d27535cdc53e89c21090eabca6026d32c4d385863f8dfc6fc8814bda7881c4
+2026-12-03T01:32:11 win: BleachBit-6.0.6-setup :: Installer Language
+2026-12-03T01:32:11 win: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2026-12-03T01:32:15 lang uia ok=False
+2026-12-03T01:32:16 lang enter sent
+2026-12-03T01:32:19 setup handle=328150 t=0
+2026-12-03T01:32:23 shot p1 rect=260,165,763,555
+2026-12-03T01:32:29 advanced n=0
+2026-12-03T01:32:32 shot p2 rect=260,165,763,555
+2026-12-03T01:32:39 click no-effect n=1 k=0
+2026-12-03T01:32:46 click no-effect n=1 k=1
+2026-12-03T01:32:49 license radio click at +29,+300
+2026-12-03T01:32:58 advanced n=1
+2026-12-03T01:33:01 shot p3 rect=260,165,763,555
+2026-12-03T01:33:07 advanced n=2
+2026-12-03T01:33:11 shot p4 rect=260,165,763,555
+2026-12-03T01:33:17 advanced n=3
+2026-12-03T01:33:20 shot p5 rect=260,165,763,555
+2026-12-03T01:33:27 advanced n=4
+2026-12-03T01:33:30 shot p6 rect=260,165,763,555
+2026-12-03T01:33:30 installed file present n=5 - finish clicking
+2026-12-03T01:33:40 finish wait k=0
+2026-12-03T01:33:51 finish closed k=1
+2026-12-03T01:33:51 pages=5 setupGone=True
+2026-12-03T01:33:54 junk temp files=60
+2026-12-03T01:33:54 ini seeded (no BOM, [tree] system.tmp)
+2026-12-03T01:33:54 launch after seed: C:\Program Files (x86)\BleachBit\bleachbit.exe
+2026-12-03T01:33:57 bbwin True t=3
+2026-12-03T01:33:57 win3: bleachbit :: BleachBit
+2026-12-03T01:33:57 win3: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2026-12-03T01:33:57 fontcheck handle=393758 t=0
+2026-12-03T01:34:00 a0-fontcheck
+2026-12-03T01:34:00 fc uia ok=False
+2026-12-03T01:34:03 fc fallback click
+2026-12-03T01:34:10 fc enter fallback
+2026-12-03T01:34:10 fc gone=True
+2026-12-03T01:34:15 a1-main
+2026-12-03T01:34:15 main rect=86,10,938,709
+2026-12-03T01:34:15 stage=B
+2026-12-03T01:34:18 tree focus click
+2026-12-03T01:34:20 end sent
+2026-12-03T01:34:22 a1b-bottom
+2026-12-03T01:34:22 ini exists=True
+2026-12-03T01:34:22 ini> [bleachbit]
+2026-12-03T01:34:22 ini> expert_mode = True
+2026-12-03T01:34:22 ini> 
+2026-12-03T01:34:22 ini> [tree]
+2026-12-03T01:34:22 ini> system.tmp = true
+2026-12-03T01:34:22 inidir: bleachbit.ini 57
+2026-12-03T01:34:22 already checked - ini restore worked, no click
+2026-12-03T01:34:24 row label select click
+2026-12-03T01:34:26 a2-checked
+2026-12-03T01:34:29 clean click rel 150,45
+2026-12-03T01:34:29 confirm handle=655482
+2026-12-03T01:34:33 a3-confirm
+2026-12-03T01:34:33 dialog rect=336,216,688,503
+2026-12-03T01:34:40 delete clicked at 527,454
+2026-12-03T01:34:40 dialog gone=True
+2026-12-03T01:34:42 a3b-after-delete
+2026-12-03T01:35:02 junk files left after clean=60
+2026-12-03T01:35:04 a4-done
+2026-12-03T01:35:04 finished
