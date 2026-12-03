@@ -1,0 +1,10 @@
+2026-12-03T00:14:53 iwr done
+2026-12-03T00:14:59 setup handle=196746 t=3
+2026-12-03T00:15:01 shot p1 rect=262,165,761,554
+2026-12-03T00:15:03 accept click
+2026-12-03T00:15:08 ADVANCED click +248,+360
+2026-12-03T00:15:16 shot p2-advanced
+2026-12-03T00:15:19 cancel1 click
+2026-12-03T00:15:25 cancel2 click
+2026-12-03T00:15:32 msi gone=True
+2026-12-03T00:15:32 finished
