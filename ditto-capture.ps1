@@ -27,6 +27,7 @@ function Shot($n){Start-Sleep 2;$b=[System.Windows.Forms.Screen]::PrimaryScreen.
 function Log($m){Add-Content "$out\log.txt" "$(Get-Date -Format s) $m"}
 function Mouse(){[System.Windows.Forms.Cursor]::Position=New-Object Drawing.Point(1000,740)}
 function ClickAt($x,$y){[U32]::SetCursorPos($x,$y);Start-Sleep -Milliseconds 400;[U32]::mouse_event(2,0,0,0,0);Start-Sleep -Milliseconds 150;[U32]::mouse_event(4,0,0,0,0);Start-Sleep 2}
+function RightClickAt($x,$y){[U32]::SetCursorPos($x,$y);Start-Sleep -Milliseconds 400;[U32]::mouse_event(8,0,0,0,0);Start-Sleep -Milliseconds 150;[U32]::mouse_event(16,0,0,0,0);Start-Sleep 2}
 function HashCrop($x,$y,$w,$h){try{$b=New-Object Drawing.Bitmap $w,$h;$g=[Drawing.Graphics]::FromImage($b);$g.CopyFromScreen($x,$y,0,0,(New-Object Drawing.Size($w,$h)));$ms=New-Object IO.MemoryStream;$b.Save($ms,[Drawing.Imaging.ImageFormat]::Png);$g.Dispose();$b.Dispose();return [BitConverter]::ToString([Security.Cryptography.MD5]::Create().ComputeHash($ms.ToArray()))}catch{return 'err'}}
 function ProcWin($titlePat){$p=Get-Process -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowTitle -like $titlePat} | Select-Object -First 1;if($p){return $p.MainWindowHandle};return [IntPtr]::Zero}
 function RectOf($h){$r=New-Object U32+RECT;$null=[U32]::GetWindowRect($h,[ref]$r);return $r}
@@ -98,15 +99,20 @@ if(!$dp -and (Test-Path $dexe)){Start-Process $dexe;Log 'ditto launched'}
 $t=0;while($t -lt 60){$dp=Get-Process Ditto -ErrorAction SilentlyContinue | Select-Object -First 1;if($dp){break};Start-Sleep 3;$t+=3}
 Log "ditto proc=$($dp -ne $null) t=$t"
 Start-Sleep 5
+# dismiss stray dialogs (e.g. System Properties paging-file notice)
+foreach($pat in @('System Properties','paging file')){
+  $dh=FindWin $pat
+  if($dh -ne [IntPtr]::Zero){Front $dh;[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep 2;Log "dismissed $pat"}
+}
 # a1: tray icon near clock
 $sh.MinimizeAll();Start-Sleep 2
 Mouse;Shot 'a1-tray';Log 'a1-tray'
-ClickAt 1005 705;Start-Sleep 2;Mouse;Shot 'a1b-tray-open';Log 'a1b-tray-open'
+ClickAt 812 745;Start-Sleep 3;Mouse;Shot 'a1b-tray-open';Log 'a1b-tray-open'
 [System.Windows.Forms.SendKeys]::SendWait('{ESC}');Start-Sleep 1
-# seed clipboard entries
-Set-Clipboard 'أول عنصر في الحافظة 111';Start-Sleep 2
-Set-Clipboard 'Second clipboard item 222';Start-Sleep 2
-Set-Clipboard 'Third item 333 نص عربي';Start-Sleep 2
+# seed clipboard entries (ASCII to avoid menu mojibake)
+Set-Clipboard 'First item - shopping list 111';Start-Sleep 2
+Set-Clipboard 'Second item - https://sourceforge.net 222';Start-Sleep 2
+Set-Clipboard 'Third item - call Sam at 5pm 333';Start-Sleep 2
 Log 'clipboard seeded'
 # open notepad as paste target
 Start-Process notepad
@@ -125,7 +131,7 @@ Start-Sleep 2;Mouse;Shot 'a2-menu';Log 'a2-menu'
 # a4: context menu (paste as plain text)
 [System.Windows.Forms.SendKeys]::SendWait('^`');Start-Sleep 3
 [System.Windows.Forms.SendKeys]::SendWait('{DOWN}');Start-Sleep 1
-[System.Windows.Forms.SendKeys]::SendWait('+{F10}');Start-Sleep 3;Mouse;Shot 'a4-context';Log 'a4-context'
+RightClickAt 170 110;Start-Sleep 3;Mouse;Shot 'a4-context';Log 'a4-context'
 [System.Windows.Forms.SendKeys]::SendWait('{ESC}');Start-Sleep 1
 [System.Windows.Forms.SendKeys]::SendWait('{ESC}');Start-Sleep 2
 # a5: paste an item into notepad
