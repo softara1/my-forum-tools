@@ -54,8 +54,7 @@ jobs:
         with:
           name: essentials-exe
           path: |
-            essdisc/Softara-Essentials.exe
             essdisc/exe.sha256
             essdisc/*.png
             essdisc/*.txt
-          retention-days: 5
+          retention-days: 1
