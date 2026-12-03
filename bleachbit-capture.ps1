@@ -29,6 +29,7 @@ function Mouse(){[System.Windows.Forms.Cursor]::Position=New-Object Drawing.Poin
 function ClickAt($x,$y){[U32]::SetCursorPos([int]$x,[int]$y);Start-Sleep -Milliseconds 400;[U32]::mouse_event(2,0,0,0,0);Start-Sleep -Milliseconds 150;[U32]::mouse_event(4,0,0,0,0);Start-Sleep 2}
 function HashCrop($x,$y,$w,$h){try{$b=New-Object Drawing.Bitmap $w,$h;$g=[Drawing.Graphics]::FromImage($b);$g.CopyFromScreen($x,$y,0,0,(New-Object Drawing.Size($w,$h)));$ms=New-Object IO.MemoryStream;$b.Save($ms,[Drawing.Imaging.ImageFormat]::Png);$g.Dispose();$b.Dispose();return [BitConverter]::ToString([Security.Cryptography.MD5]::Create().ComputeHash($ms.ToArray()))}catch{return 'err'}}
 function PixelAt($x,$y){try{$b=New-Object Drawing.Bitmap 1,1;$g=[Drawing.Graphics]::FromImage($b);$g.CopyFromScreen([int]$x,[int]$y,0,0,(New-Object Drawing.Size(1,1)));$c=$b.GetPixel(0,0);$g.Dispose();$b.Dispose();return "$($c.R),$($c.G),$($c.B)"}catch{return 'err'}}
+function IsAzure($x,$y){for($dx=-4;$dx -le 4;$dx+=2){for($dy=-4;$dy -le 4;$dy+=2){$px=PixelAt ([int]($x+$dx)) ([int]($y+$dy));$pp=$px -split ',';if($pp.Count -eq 3 -and [int]$pp[2] -gt 170 -and [int]$pp[1] -gt 100 -and [int]$pp[0] -lt 120){return $true}}};return $false}
 function ProcWin($titlePat){$p=Get-Process -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowTitle -like $titlePat} | Select-Object -First 1;if($p){return $p.MainWindowHandle};return [IntPtr]::Zero}
 function RectOf($h){$r=New-Object U32+RECT;$null=[U32]::GetWindowRect($h,[ref]$r);return $r}
 function FindWin($pat){return [U32]::FindByTitle($pat)}
@@ -146,11 +147,7 @@ if($A){
     Get-ChildItem $iniDir -ErrorAction SilentlyContinue | ForEach-Object {Log "inidir: $($_.Name) $($_.Length)"}
     if($STAGE -eq 'B' -and $CHECK_REL_Y -gt 0){
       $bx=[int]($r.Left+$CHECK_REL_X);$by=[int]($r.Top+$CHECK_REL_Y)
-      $before=PixelAt $bx $by;Log "checkbox px before=$before"
-      $parts=$before -split ','
-      $already=$false
-      if($parts.Count -eq 3 -and [int]$parts[2] -gt 170 -and [int]$parts[1] -gt 100 -and [int]$parts[0] -lt 120){$already=$true}
-      if($already){Log 'already checked - ini restore worked, no click'}else{ClickAt $bx $by;$after=PixelAt $bx $by;Log "checkbox px after=$after"}
+      if(IsAzure $bx $by){Log 'already checked - ini restore worked, no click'}else{Log 'not azure - clicking checkbox';ClickAt $bx $by;if(IsAzure $bx $by){Log 'checkbox now azure'}else{Log 'WARN still not azure after click'}}
       ClickAt ([int]($r.Left+150)) ([int]($r.Top+$CHECK_REL_Y));Log 'row label select click'
       Mouse;Shot 'a2-checked';Log 'a2-checked'
       ClickAt ([int]($r.Left+150)) ([int]($r.Top+45));Log 'clean click rel 150,45'
