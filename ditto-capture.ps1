@@ -99,10 +99,14 @@ if(!$dp -and (Test-Path $dexe)){Start-Process $dexe;Log 'ditto launched'}
 $t=0;while($t -lt 60){$dp=Get-Process Ditto -ErrorAction SilentlyContinue | Select-Object -First 1;if($dp){break};Start-Sleep 3;$t+=3}
 Log "ditto proc=$($dp -ne $null) t=$t"
 Start-Sleep 5
-# dismiss stray dialogs (e.g. System Properties paging-file notice)
-foreach($pat in @('System Properties','paging file')){
-  $dh=FindWin $pat
-  if($dh -ne [IntPtr]::Zero){Front $dh;[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep 2;Log "dismissed $pat"}
+# close stray dialogs (System Properties / Performance Options paging-file notice); ENTER opens Performance Options, so use Alt+F4
+for($i=0;$i -lt 4;$i++){
+  $closed=0
+  foreach($pat in @('Performance Options','System Properties','paging file')){
+    $dh=FindWin $pat
+    if($dh -ne [IntPtr]::Zero){Front $dh;[System.Windows.Forms.SendKeys]::SendWait('%{F4}');Start-Sleep 2;$closed=1;Log "closed $pat"}
+  }
+  if($closed -eq 0){break}
 }
 # a1: tray icon near clock
 $sh.MinimizeAll();Start-Sleep 2
@@ -132,6 +136,8 @@ Start-Sleep 2;Mouse;Shot 'a2-menu';Log 'a2-menu'
 [System.Windows.Forms.SendKeys]::SendWait('^`');Start-Sleep 3
 [System.Windows.Forms.SendKeys]::SendWait('{DOWN}');Start-Sleep 1
 RightClickAt 170 110;Start-Sleep 3;Mouse;Shot 'a4-context';Log 'a4-context'
+# hover Special Paste row to open its submenu (plain-text paste route)
+[U32]::SetCursorPos(280,190);Start-Sleep 3;Shot 'a4b-submenu';Log 'a4b-submenu'
 [System.Windows.Forms.SendKeys]::SendWait('{ESC}');Start-Sleep 1
 [System.Windows.Forms.SendKeys]::SendWait('{ESC}');Start-Sleep 2
 # a5: paste an item into notepad
