@@ -157,11 +157,17 @@ if($A){
       Start-Sleep 2;Mouse;Shot 'a3-confirm';Log 'a3-confirm'
       if($cd -ne [IntPtr]::Zero){
         $rd=RectOf $cd;Log "dialog rect=$($rd.Left),$($rd.Top),$($rd.Right),$($rd.Bottom)"
-        Front $cd;ClickAt ([int]($rd.Left+167)) ([int]($rd.Bottom-21));Log 'delete direct click'
-        Start-Sleep 6
-        if((FindWin 'onfirm') -ne [IntPtr]::Zero){Front $cd;[System.Windows.Forms.SendKeys]::SendWait('%d');Log 'alt+d fallback';Start-Sleep 5}
+        Front $cd
+        $dk=$false
+        foreach($pt in @(@(527,454),@(527,452),@(529,456))){
+          ClickAt $pt[0] $pt[1];Start-Sleep 3
+          if((FindWin 'onfirm') -eq [IntPtr]::Zero){$dk=$true;Log "delete clicked at $($pt[0]),$($pt[1])";break}
+          Log "delete click no-effect at $($pt[0]),$($pt[1])"
+        }
+        if(!$dk){Front $cd;[System.Windows.Forms.SendKeys]::SendWait('%d');Log 'alt+d fallback';Start-Sleep 5}
         if((FindWin 'onfirm') -ne [IntPtr]::Zero){Front $cd;[System.Windows.Forms.SendKeys]::SendWait('{TAB}');Start-Sleep 1;[System.Windows.Forms.SendKeys]::SendWait(' ');Log 'tab+space fallback';Start-Sleep 5}
         Log "dialog gone=$((FindWin 'onfirm') -eq [IntPtr]::Zero)"
+        Mouse;Shot 'a3b-after-delete';Log 'a3b-after-delete'
         Start-Sleep 20
         $left=(Get-ChildItem $env:TEMP -Filter bbjunk*.tmp -ErrorAction SilentlyContinue).Count
         Log "junk files left after clean=$left"
