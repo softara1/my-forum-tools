@@ -73,8 +73,8 @@ jobs:
           }
           $fx='C:\fixtures\export-demo'
           New-Item -ItemType Directory -Force $fx | Out-Null
-          Set-Content -Path "$fx\alpha.txt" -Value 'alpha'
-          Set-Content -Path "$fx\beta.txt" -Value 'beta'
+          Set-Content -Path "$fx\report-01.txt" -Value 'report one'
+          Set-Content -Path "$fx\report-02.txt" -Value 'report two'
           [IO.File]::WriteAllBytes("$fx\photo-01.jpg",[byte[]](0xFF,0xD8,0xFF,0xE0,0x00,0x10,0x4A,0x46,0x49,0x46,0x00,0x01,0xFF,0xD9))
           Log "fixtures=$((Get-ChildItem $fx).Count)"
           $exe="$PWD\Everything-Setup.exe"
@@ -103,25 +103,12 @@ jobs:
           if($mp){try{$mp.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Log 'matchpath on'}catch{Log "matchpath fail $($_.Exception.Message)"}}
           else{Log 'matchpath item not found'}
           Start-Sleep 2
-          Start-Sleep 12
-          $t=0; $st=''
-          while($t -lt 60){
-            $sb=FindEl $hw '*' ([Windows.Automation.ControlType]::StatusBar)
-            if($sb){ try{ $st=$sb.Current.Name }catch{} }
-            if($st -match '^\s*[1-9]'){ break }
-            Start-Sleep 5; $t+=5
-          }
-          Log "status=[$st] waited=$t"
-          if($st -notmatch '^\s*[1-9]'){
-            Log 'fallback: wfn search'
-            [System.Windows.Forms.SendKeys]::SendWait('^a')
-            Start-Sleep 1
-            [System.Windows.Forms.SendKeys]::SendWait('wfn:alpha.txt|wfn:beta.txt')
-            Start-Sleep 10
-            $sb=FindEl $hw '*' ([Windows.Automation.ControlType]::StatusBar)
-            if($sb){ try{ $st=$sb.Current.Name }catch{} }
-            Log "fallback status=[$st]"
-          }
+          [System.Windows.Forms.SendKeys]::SendWait('^a')
+          Start-Sleep 1
+          [System.Windows.Forms.SendKeys]::SendWait('report-')
+          Start-Sleep 15
+          $sb=FindEl $hw '*' ([Windows.Automation.ControlType]::StatusBar)
+          if($sb){ try{ Log "status=[$($sb.Current.Name)]" }catch{} }
           $null=[U32]::SetWindowPos($hw,[IntPtr]::Zero,40,40,940,640,0x0040)
           Front $hw; Start-Sleep 2
           ShotCrop 'p1-results' $hw
