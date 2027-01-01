@@ -98,3 +98,29 @@
 2027-01-01T08:40:54 win: notepad :: results.csv - Notepad
 2027-01-01T08:40:54 win: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
 2027-01-01T08:40:54 done
+2027-01-01T08:44:37 fixtures=3
+2027-01-01T08:44:39 iwr ok
+2027-01-01T08:44:39 sig=Valid signer=CN=voidtools PTY LTD, O=voidtools PTY LTD, L=Wilmington, S=South Australia, C=AU, SERIALNUMBER=624 373 397, OID.2.5.4.15=Private Organization, OID.1.3.6.1.4.1.311.60.2.1.3=AU
+2027-01-01T08:44:39 sha256=c42efad041d4c0bb4d4ac97ae7cbe89f153ec1fe078772392e749c7f5d5282d3
+2027-01-01T08:44:50 exe=C:\Program Files\Everything\Everything.exe
+2027-01-01T08:44:55 window=197004 t=3
+2027-01-01T08:45:18 matchpath on
+2027-01-01T08:45:37 status=[Scanning Windows (C:)]
+2027-01-01T08:45:41 shot p1-results crop=40,40,940,640
+2027-01-01T08:45:43 export uia ok
+2027-01-01T08:45:47 dialog=328200 t=0
+2027-01-01T08:45:53 name typed
+2027-01-01T08:45:53 name field=C:\fixtures\export-demo\results.csv
+2027-01-01T08:45:56 shot p2b-types-open crop=48,91,625,480
+2027-01-01T08:45:57 csv=CSV Files (*.csv)
+2027-01-01T08:46:00 shot p2-export-dialog crop=48,91,625,480
+2027-01-01T08:46:00 save ok
+2027-01-01T08:46:06 csv=True
+2027-01-01T08:46:06 csvsize=38
+2027-01-01T08:46:06 row: "Name","Path","Size","Date Modified"
+2027-01-01T08:46:08 notepad=197306 t=2
+2027-01-01T08:46:12 shot p3-csv-notepad crop=130,130,768,519
+2027-01-01T08:46:12 win: Everything :: report- - Everything
+2027-01-01T08:46:12 win: notepad :: results.csv - Notepad
+2027-01-01T08:46:12 win: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2027-01-01T08:46:12 done
