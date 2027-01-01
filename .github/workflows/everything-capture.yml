@@ -103,23 +103,24 @@ jobs:
           if($mp){try{$mp.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Log 'matchpath on'}catch{Log "matchpath fail $($_.Exception.Message)"}}
           else{Log 'matchpath item not found'}
           Start-Sleep 2
-          $t=0; $n=0
-          while($t -lt 120){
-            $rl=FindEl $hw '*' ([Windows.Automation.ControlType]::List)
-            if($rl){ try{ $n=$rl.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition).Count }catch{ $n=0 } }
-            if($n -ge 2){ break }
+          Start-Sleep 12
+          $t=0; $st=''
+          while($t -lt 60){
+            $sb=FindEl $hw '*' ([Windows.Automation.ControlType]::StatusBar)
+            if($sb){ try{ $st=$sb.Current.Name }catch{} }
+            if($st -match '^\s*[1-9]'){ break }
             Start-Sleep 5; $t+=5
           }
-          Log "results=$n waited=$t"
-          if($n -lt 2){
-            Log 'fallback: filename OR search'
+          Log "status=[$st] waited=$t"
+          if($st -notmatch '^\s*[1-9]'){
+            Log 'fallback: wfn search'
             [System.Windows.Forms.SendKeys]::SendWait('^a')
             Start-Sleep 1
-            [System.Windows.Forms.SendKeys]::SendWait('alpha.txt|beta.txt')
-            Start-Sleep 8
-            $rl=FindEl $hw '*' ([Windows.Automation.ControlType]::List)
-            if($rl){ try{ $n=$rl.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition).Count }catch{ $n=0 } }
-            Log "fallback results=$n"
+            [System.Windows.Forms.SendKeys]::SendWait('wfn:alpha.txt|wfn:beta.txt')
+            Start-Sleep 10
+            $sb=FindEl $hw '*' ([Windows.Automation.ControlType]::StatusBar)
+            if($sb){ try{ $st=$sb.Current.Name }catch{} }
+            Log "fallback status=[$st]"
           }
           $null=[U32]::SetWindowPos($hw,[IntPtr]::Zero,40,40,940,640,0x0040)
           Front $hw; Start-Sleep 2
