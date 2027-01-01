@@ -1,0 +1,148 @@
+name: everything-capture
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**everything-capture*'
+permissions:
+  contents: write
+jobs:
+  cap:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capture Everything CSV export
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Continue'
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing,UIAutomationClient,UIAutomationTypes
+          Add-Type @"
+          using System;using System.Text;using System.Runtime.InteropServices;
+          public class U32{
+           [DllImport("user32.dll")]public static extern bool GetWindowRect(System.IntPtr h, out RECT r);
+           [DllImport("user32.dll")]public static extern bool SetForegroundWindow(System.IntPtr h);
+           [DllImport("user32.dll")]public static extern bool ShowWindow(System.IntPtr h, int c);
+           [DllImport("user32.dll")]public static extern bool EnumWindows(EnumProc cb, System.IntPtr l);
+           [DllImport("user32.dll")]public static extern int GetWindowText(System.IntPtr h, StringBuilder s, int n);
+           [DllImport("user32.dll")]public static extern bool IsWindowVisible(System.IntPtr h);
+           public delegate bool EnumProc(System.IntPtr h, System.IntPtr l);
+           public struct RECT{public int Left;public int Top;public int Right;public int Bottom;}
+           public static System.IntPtr Find(string pat){
+            System.IntPtr f=System.IntPtr.Zero;
+            EnumWindows((h,l)=>{ if(!IsWindowVisible(h))return true; var sb=new StringBuilder(512); GetWindowText(h,sb,512); var t=sb.ToString(); if(t.Length>0 && System.Text.RegularExpressions.Regex.IsMatch(t,pat,System.Text.RegularExpressions.RegexOptions.IgnoreCase)){f=h;return false;} return true;},System.IntPtr.Zero);
+            return f;}
+          }
+          "@
+          $out="$PWD\everything-shots"; New-Item -ItemType Directory -Force $out | Out-Null
+          function Log($m){Add-Content "$out\log.txt" "$(Get-Date -Format s) $m"}
+          function RectOf($h){$r=New-Object U32+RECT;$null=[U32]::GetWindowRect($h,[ref]$r);return $r}
+          function Front($h){$null=[U32]::ShowWindow($h,9);$null=[U32]::SetForegroundWindow($h);Start-Sleep 1}
+          function ShotCrop($name,$h){
+            Start-Sleep 1
+            $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp=New-Object Drawing.Bitmap $b.Width,$b.Height
+            $g=[Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size)
+            if($h -ne [IntPtr]::Zero){
+              $r=RectOf $h; $w=$r.Right-$r.Left; $hh=$r.Bottom-$r.Top
+              if($w -gt 60 -and $hh -gt 60){
+                $x=[Math]::Max(0,$r.Left); $y=[Math]::Max(0,$r.Top)
+                if($x+$w -gt $b.Width){$w=$b.Width-$x}; if($y+$hh -gt $b.Height){$hh=$b.Height-$y}
+                $crop=New-Object Drawing.Bitmap $w,$hh
+                $g2=[Drawing.Graphics]::FromImage($crop)
+                $g2.DrawImage($bmp,(New-Object Drawing.Rectangle 0,0,$w,$hh),(New-Object Drawing.Rectangle $x,$y,$w,$hh),[Drawing.GraphicsUnit]::Pixel)
+                $crop.Save("$out\$name.png"); $g2.Dispose(); $crop.Dispose(); Log "shot $name crop=$x,$y,$w,$hh"
+              } else { $bmp.Save("$out\$name.png"); Log "shot $name full" }
+            } else { $bmp.Save("$out\$name.png"); Log "shot $name full" }
+            $g.Dispose(); $bmp.Dispose()
+          }
+          function FindEl($h,$name,$type){
+            try{$root=[Windows.Automation.AutomationElement]::FromHandle($h)
+             $all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
+             foreach($e in $all){try{if($e.Current.Name -like $name -and (!$type -or $e.Current.ControlType -eq $type)){return $e}}catch{}}
+            }catch{}
+            return $null
+          }
+          function FindGlobal($name,$type){
+            try{$root=[Windows.Automation.AutomationElement]::RootElement
+             $all=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
+             foreach($e in $all){try{if($e.Current.Name -like $name -and (!$type -or $e.Current.ControlType -eq $type)){return $e}}catch{}}
+            }catch{}
+            return $null
+          }
+          $fx='C:\fixtures\export-demo'
+          New-Item -ItemType Directory -Force $fx | Out-Null
+          Set-Content -Path "$fx\alpha.txt" -Value 'alpha'
+          Set-Content -Path "$fx\beta.txt" -Value 'beta'
+          [IO.File]::WriteAllBytes("$fx\photo-01.jpg",[byte[]](0xFF,0xD8,0xFF,0xE0,0x00,0x10,0x4A,0x46,0x49,0x46,0x00,0x01,0xFF,0xD9))
+          Log "fixtures=$((Get-ChildItem $fx).Count)"
+          $exe="$PWD\Everything-Setup.exe"
+          try{Invoke-WebRequest 'https://www.voidtools.com/Everything-1.4.1.1032.x64-Setup.exe' -OutFile $exe -UseBasicParsing -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' -TimeoutSec 600; Log 'iwr ok'}catch{Log "iwr fail $($_.Exception.Message)"}
+          if(!(Test-Path $exe)){Log 'FATAL no installer'; exit 1}
+          $sig=Get-AuthenticodeSignature $exe
+          Log "sig=$($sig.Status) signer=$($sig.SignerCertificate.Subject)"
+          Log "sha256=$((Get-FileHash $exe -Algorithm SHA256).Hash.ToLower())"
+          Start-Process $exe -ArgumentList '/S' -Wait
+          Start-Sleep 8
+          $ee=@("$env:ProgramFiles\Everything\Everything.exe","${env:ProgramFiles(x86)}\Everything\Everything.exe") | Where-Object {Test-Path $_} | Select-Object -First 1
+          Log "exe=$ee"
+          if(!$ee){Log 'FATAL no exe'; exit 1}
+          $sh=New-Object -ComObject Shell.Application; $sh.MinimizeAll(); Start-Sleep 2
+          Start-Process $ee -ArgumentList '-search',"`"$fx\ *.txt`""
+          $t=0; $hw=[IntPtr]::Zero
+          while($t -lt 60){$hw=[U32]::Find('Everything'); if($hw -ne [IntPtr]::Zero){break}; Start-Sleep 3; $t+=3}
+          Log "window=$hw t=$t"
+          if($hw -eq [IntPtr]::Zero){Log 'FATAL no window'; exit 1}
+          Front $hw; Start-Sleep 30
+          ShotCrop 'p1-results' $hw
+          [System.Windows.Forms.SendKeys]::SendWait('%f')
+          Start-Sleep 2
+          $mi=FindGlobal 'Export*' ([Windows.Automation.ControlType]::MenuItem)
+          if($mi){try{$mi.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Log 'export uia ok'}catch{Log "export invoke fail $($_.Exception.Message)"}}
+          else{Log 'no export item'; [System.Windows.Forms.SendKeys]::SendWait('e')}
+          Start-Sleep 4
+          $dlg=[IntPtr]::Zero; $t=0
+          while($t -lt 45){$dlg=[U32]::Find('Export Result List|Save As'); if($dlg -ne [IntPtr]::Zero){break}; Start-Sleep 3; $t+=3}
+          Log "dialog=$dlg t=$t"
+          if($dlg -eq [IntPtr]::Zero){ShotCrop 'p2-noexport' ([IntPtr]::Zero); Log 'FATAL no dialog'; exit 1}
+          Front $dlg; Start-Sleep 2
+          $fn=FindEl $dlg 'File name:*' ([Windows.Automation.ControlType]::Edit)
+          if(!$fn){$fn=FindEl $dlg '*' ([Windows.Automation.ControlType]::Edit)}
+          if($fn){try{$fn.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue("$fx\results.csv"); Log 'name ok'}catch{Log "name fail $($_.Exception.Message)"}}
+          $cb=FindEl $dlg 'Save as type:*' ([Windows.Automation.ControlType]::ComboBox)
+          if(!$cb){$cb=FindEl $dlg '*' ([Windows.Automation.ControlType]::ComboBox)}
+          if($cb){
+            try{
+              $cb.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand(); Start-Sleep 2
+              $root=[Windows.Automation.AutomationElement]::FromHandle($dlg)
+              $items=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
+              $picked=$false
+              foreach($e in $items){try{if($e.Current.ControlType -eq [Windows.Automation.ControlType]::ListItem -and $e.Current.Name -like 'CSV*'){$e.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); $picked=$true; Log "csv=$($e.Current.Name)"; break}}catch{}}
+              if(!$picked){$cb.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse(); Log 'no csv item'}
+            }catch{Log "combo fail $($_.Exception.Message)"}
+          }
+          Start-Sleep 2
+          ShotCrop 'p2-export-dialog' $dlg
+          $sv=FindEl $dlg 'Save' ([Windows.Automation.ControlType]::Button)
+          if($sv){try{$sv.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Log 'save ok'}catch{Log "save fail $($_.Exception.Message)"}}else{Log 'no save btn'}
+          Start-Sleep 6
+          Log "csv=$((Test-Path "$fx\results.csv"))"
+          if(Test-Path "$fx\results.csv"){Log "csvsize=$((Get-Item "$fx\results.csv").Length)"; Get-Content "$fx\results.csv" | Select-Object -First 4 | ForEach-Object {Log "row: $_"}}
+          Start-Process notepad.exe -ArgumentList "`"$fx\results.csv`""
+          $t=0; $nw=[IntPtr]::Zero
+          while($t -lt 30){$nw=[U32]::Find('results.csv'); if($nw -ne [IntPtr]::Zero){break}; Start-Sleep 2; $t+=2}
+          Log "notepad=$nw t=$t"
+          if($nw -ne [IntPtr]::Zero){Front $nw; Start-Sleep 2; ShotCrop 'p3-csv-notepad' $nw}
+          Get-Process | Where-Object {$_.MainWindowTitle} | ForEach-Object {Log "win: $($_.ProcessName) :: $($_.MainWindowTitle)"}
+          Log 'done'
+      - name: Store screenshots
+        if: always()
+        shell: bash
+        run: |
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          rm -f Everything-Setup.exe
+          git add -A -- everything-shots/
+          git commit -m 'Everything CSV export screenshots' || true
+          git pull --rebase --autostash
+          git push
