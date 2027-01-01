@@ -103,12 +103,30 @@ jobs:
           if($mp){try{$mp.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Log 'matchpath on'}catch{Log "matchpath fail $($_.Exception.Message)"}}
           else{Log 'matchpath item not found'}
           Start-Sleep 2
+          $t=0; $st=''
+          while($t -lt 420){
+            $sb=FindEl $hw '*' ([Windows.Automation.ControlType]::StatusBar)
+            if($sb){ try{ $st=$sb.Current.Name }catch{} }
+            if($st -notmatch 'Scanning'){ break }
+            Start-Sleep 10; $t+=10
+          }
+          Log "scan done status=[$st] waited=$t"
           [System.Windows.Forms.SendKeys]::SendWait('^a')
           Start-Sleep 1
-          [System.Windows.Forms.SendKeys]::SendWait('report-')
-          Start-Sleep 15
+          [System.Windows.Forms.SendKeys]::SendWait("$fx\ *.txt")
+          Start-Sleep 10
           $sb=FindEl $hw '*' ([Windows.Automation.ControlType]::StatusBar)
-          if($sb){ try{ Log "status=[$($sb.Current.Name)]" }catch{} }
+          if($sb){ try{ $st=$sb.Current.Name }catch{} }
+          Log "path search status=[$st]"
+          if($st -match '^\s*0 '){
+            [System.Windows.Forms.SendKeys]::SendWait('^a')
+            Start-Sleep 1
+            [System.Windows.Forms.SendKeys]::SendWait('report-')
+            Start-Sleep 10
+            $sb=FindEl $hw '*' ([Windows.Automation.ControlType]::StatusBar)
+            if($sb){ try{ $st=$sb.Current.Name }catch{} }
+            Log "fallback status=[$st]"
+          }
           $null=[U32]::SetWindowPos($hw,[IntPtr]::Zero,40,40,940,640,0x0040)
           Front $hw; Start-Sleep 2
           ShotCrop 'p1-results' $hw
