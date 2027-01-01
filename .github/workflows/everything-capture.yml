@@ -26,6 +26,7 @@ jobs:
            [DllImport("user32.dll")]public static extern bool EnumWindows(EnumProc cb, System.IntPtr l);
            [DllImport("user32.dll")]public static extern int GetWindowText(System.IntPtr h, StringBuilder s, int n);
            [DllImport("user32.dll")]public static extern bool IsWindowVisible(System.IntPtr h);
+           [DllImport("user32.dll")]public static extern bool SetWindowPos(System.IntPtr h, System.IntPtr a, int x, int y, int cx, int cy, uint f);
            public delegate bool EnumProc(System.IntPtr h, System.IntPtr l);
            public struct RECT{public int Left;public int Top;public int Right;public int Bottom;}
            public static System.IntPtr Find(string pat){
@@ -93,7 +94,20 @@ jobs:
           while($t -lt 60){$hw=[U32]::Find('Everything'); if($hw -ne [IntPtr]::Zero){break}; Start-Sleep 3; $t+=3}
           Log "window=$hw t=$t"
           if($hw -eq [IntPtr]::Zero){Log 'FATAL no window'; exit 1}
-          Front $hw; Start-Sleep 30
+          $null=[U32]::SetWindowPos($hw,[IntPtr]::Zero,40,40,940,640,0x0040)
+          Front $hw; Start-Sleep 3
+          $t=0; $n=0
+          while($t -lt 300){
+            $rl=FindEl $hw '*' ([Windows.Automation.ControlType]::List)
+            if($rl){ try{ $n=$rl.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition).Count }catch{ $n=0 } }
+            $sb=FindEl $hw '*' ([Windows.Automation.ControlType]::StatusBar)
+            if($sb){ Log "status=$($sb.Current.Name)" }
+            if($n -ge 2){ break }
+            Start-Sleep 5; $t+=5
+          }
+          Log "results=$n waited=$t"
+          $null=[U32]::SetWindowPos($hw,[IntPtr]::Zero,40,40,940,640,0x0040)
+          Front $hw; Start-Sleep 2
           ShotCrop 'p1-results' $hw
           [System.Windows.Forms.SendKeys]::SendWait('%f')
           Start-Sleep 2
@@ -114,6 +128,7 @@ jobs:
           if($cb){
             try{
               $cb.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand(); Start-Sleep 2
+              ShotCrop 'p2b-types-open' $dlg
               $root=[Windows.Automation.AutomationElement]::FromHandle($dlg)
               $items=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
               $picked=$false
