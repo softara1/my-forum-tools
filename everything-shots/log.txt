@@ -1,0 +1,22 @@
+2027-01-01T08:03:06 fixtures=3
+2027-01-01T08:03:08 iwr ok
+2027-01-01T08:03:09 sig=Valid signer=CN=voidtools PTY LTD, O=voidtools PTY LTD, L=Wilmington, S=South Australia, C=AU, SERIALNUMBER=624 373 397, OID.2.5.4.15=Private Organization, OID.1.3.6.1.4.1.311.60.2.1.3=AU
+2027-01-01T08:03:09 sha256=c42efad041d4c0bb4d4ac97ae7cbe89f153ec1fe078772392e749c7f5d5282d3
+2027-01-01T08:03:18 exe=C:\Program Files\Everything\Everything.exe
+2027-01-01T08:03:23 window=327702 t=3
+2027-01-01T08:03:55 shot p1-results crop=104,104,794,664
+2027-01-01T08:03:59 export uia ok
+2027-01-01T08:04:03 dialog=131242 t=0
+2027-01-01T08:04:06 name ok
+2027-01-01T08:04:09 csv=CSV Files (*.csv)
+2027-01-01T08:04:12 shot p2-export-dialog crop=112,155,625,480
+2027-01-01T08:04:12 save ok
+2027-01-01T08:04:18 csv=True
+2027-01-01T08:04:18 csvsize=38
+2027-01-01T08:04:18 row: "Name","Path","Size","Date Modified"
+2027-01-01T08:04:20 notepad=131720 t=2
+2027-01-01T08:04:24 shot p3-csv-notepad crop=130,130,768,519
+2027-01-01T08:04:24 win: Everything :: C:\fixtures\export-demo\ *.txt - Everything
+2027-01-01T08:04:24 win: notepad :: results.csv - Notepad
+2027-01-01T08:04:24 win: WindowsTerminal :: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2027-01-01T08:04:24 done
